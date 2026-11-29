@@ -75,6 +75,24 @@ built this and lost it to a refused push; this is the rebuild.)
     asked-for id absent).
   - My calls: none that change the game. **Knob:** none; this is a read.
 
+- **B6 — OPEN, VERIFIED 2026-11-29: a card's picture fills a landscape phone, and
+  its buttons are below the fold.** At 812x375 the card box is capped at 94vh and
+  scrolls (`#card-box`, `overflow-y: auto`), but `#card-art` is sized by the card's
+  width (`font-size: calc((var(--card-w) - 1.8rem) / 15.6)`), so the art takes
+  nearly the whole height: on the boat card the title, the Ear's line and both
+  buttons start off screen. And the box keeps its scroll offset between cards:
+  the next card ("Signalled") opened already scrolled, with the picture sliced
+  off the top.
+  - Evidence: `tests/out/landscape/20-boat-card.png` (art only, no buttons) and
+    `21-boat-signal.png` (picture cut at the top); `browse.md` lists "Signal her",
+    "Leave her be" and "Carry on" as below the viewport, reachable by scrolling
+    `#card-box`. Every card shares this box, so every card is probably the same
+    in landscape; only the boat cards were opened.
+  - Not touched, because it is the sort of thing that has a taste half: how small
+    the picture gets in landscape. The mechanical half (reset `#card-box`
+    `scrollTop` in `cardOpen`) needs no taste. Build both tomorrow, the picture
+    capped by height in the existing landscape block, and say the cap in the ledger.
+
 ### DECIDED — Sean's words, or verification with no taste in it
 
 - **D1. Re-audit `PLAYTEST_FINDINGS.md` against this build.** The handoff's
@@ -603,9 +621,18 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
   - Each comes out fixed, or still true with today's evidence. A still-true bug
     goes to BUGS; a still-true matter of taste becomes an ASK. Strike each one
     when it is done.
-  1. The underwater boat cards, seen by a browser. In `browse.js`, plant a boat
-     alongside under water (as `encounter.test` does) and screenshot her card
-     before and after the signal. No night has seen them yet.
+  1. ~~The underwater boat cards, seen by a browser.~~ **DONE 2026-11-29 (no game
+     code touched, so no `sw.js` bump).** `browse.js` now plants a mariner boat
+     alongside a deck down (as `encounter.test` section 8 does) and presses
+     Signal: steps `boat-plant`, `boat-card`, `boat-signal`, `boat-result`,
+     `boat-card-again`, `boat-card-close`, at every width.
+     - Fixed / still true: the cards work and read well at 375x812 (opened
+       `tests/out/phone/20-boat-card.png`, `21-boat-signal.png`): art, title, the
+       Ear's line, both buttons on screen, no console error. STILL TRUE at 812x375:
+       see **B6**. Desktop screenshots were not opened.
+     - Measured only; the plant is a plant (a hand-made `rival`), not a boat sailed to.
+     - My calls: the planted culture (mariners) and name (Kittiwake), copied from the
+       test. **Knob:** delete the `D12 item 1` block after `step('ascend'`.
   2. A real rotation with the chart open: 375×812 → 812×375 in `browse.js`, with a
      screenshot after. B5 only read the handler.
   3. A 640 px-tall phone: `browse.js` at 360×640 (M8).

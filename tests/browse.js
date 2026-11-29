@@ -257,6 +257,30 @@ async function runDevice(browser, devName, base, outDir) {
     await step('descend', press('#btn-descend'));
     await step('descend-2', press('#btn-descend'));
     await step('ascend', press('#btn-ascend'));
+    // D12 item 1: the boat under water, seen by a browser. A rival is planted alongside, a
+    // deck down, the way encounter.test section 8 does it, and the Signal button is pressed
+    // as a thumb would: her card, the signal, her card again. It is a plant, not a sail.
+    const planted = await page.evaluate(() => {
+      try {
+        if (!state.alive) return 'the boat is not alive';
+        if (state.foot) return 'the captain is ashore';
+        changeDepth(activeSub().diveStep);
+        if (!(state.currentDepth > 0)) return 'could not go under (depth ' + state.currentDepth + ')';
+        spawnCreature('rival', state.q + 1, state.r, state.currentDepth);
+        const rv = state.creatures[state.creatures.length - 1];
+        rv.culture = 'mariners'; rv.boat = 'Kittiwake'; rv.revealTurns = 3;
+        if (typeof updateHUD === 'function') updateHUD();
+        return rivalInReach() === rv ? null : 'the planted boat is not in reach';
+      } catch (e) { return 'threw: ' + String(e && e.message || e).slice(0, 120); }
+    });
+    await step('boat-plant', async () => (planted ? { skipped: 'boat not planted: ' + planted } : null));
+    if (!planted) {
+      await step('boat-card', press('#btn-sail'));
+      await step('boat-signal', async () => { await page.click('#card-choices button:has-text("Signal her")'); });
+      await step('boat-result', async () => { await page.click('#card-choices button:has-text("Carry on")'); });
+      await step('boat-card-again', press('#btn-sail'));
+      await step('boat-card-close', async () => { await page.click('#card-choices button:has-text("Leave her be")'); });
+    }
   }
   await ctx.close();
   return rec;

@@ -8,6 +8,38 @@ BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
 
+## 2026-11-29 — D12 item 1 done: the boat cards, seen in a browser; landscape cuts them off
+
+**Changed**
+- Nothing in the game. The browser playtest can now plant a boat under water and press Signal, so the boat cards are seen every night.
+- No new build; `sw.js` untouched.
+
+**Broke** — nothing. Battery green on arrival (ALL SUITES PASSED); dead functions 0. Only `tests/browse.js` changed.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Turn the phone sideways when any card is up (a sail, a boat) | landscape | the picture fills the screen and the buttons are off the bottom; does it feel broken to you? |
+| 2 | Meet a boat under water, press Signal | sea, phone upright | the Ear's line, the signal, her colours on the second card |
+| 3 | Start a new campaign and read the first ten turns | sea, phone | anything you have to guess at |
+
+**What the playtest found**
+- Browser playtest RAN (box Chromium), phone, landscape, desktop: nothing past the edge, no clipped text, 0 console errors, 0 failed requests. Map 40% / 63% / 52%.
+- **A card's picture fills a landscape phone and its buttons are below the fold** — MOBILE, BUTTONS — Verified
+  Evidence: `tests/out/landscape/20-boat-card.png` (art only), `21-boat-signal.png` (picture cut off at the top; the box kept its scroll)
+  Fix, if obvious: reset the scroll on open; cap the picture by height in landscape   Impact: hurts. Queued as B6.
+- Boat cards upright: fine. Opened `phone/20-boat-card.png` and `21-boat-signal.png`. Desktop not opened.
+- Opened `04-chart` at phone and landscape: fine. Under 44 px unchanged (chart and Options buttons, 40 px).
+- Bots, 40 x 300: 0 deaths, no invariant broken over 9958 turns; 5 of 36 items ever held; nothing reached the deep, a station, or a people (the income question, yours). Dead functions 0. First hour: 0 deaths of 40.
+
+**Questions for Sean**
+- Do you play with the phone sideways at all? If not, B6 can wait behind everything else.
+
+**Tomorrow** — B6 (the cards in landscape), then D12 item 2: a real rotation with the chart open.
+
+---
+
 ## 2026-11-28 — D11 landed, in part: new worlds make a deep Dagon enclave near home a city
 
 **Changed**
