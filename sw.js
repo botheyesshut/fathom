@@ -15,7 +15,7 @@
 // Fonts, the icon and the music are CACHE-FIRST — they are immutable, they are
 // the slow bytes, and re-fetching them on a phone is the thing worth avoiding.
 
-const VERSION = 'fathom-v35';  // bumped: in a new world the first deep Dagon enclave within 60 hexes of home is a city
+const VERSION = 'fathom-v36';  // bumped: on a phone on its side a card's picture is capped by height and each card opens at its top (B6)
 const SHELL = [
   './',
   'fathom-chart.html',

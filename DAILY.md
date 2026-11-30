@@ -8,6 +8,38 @@ BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
 
+## 2026-11-30 — B6 built: cards on a phone on its side open at the top, with the buttons in reach
+
+**Changed**
+- Every card (a sail, a boat, an encounter) now opens at the top of its box. Before, the second card could open already scrolled, with the picture sliced off.
+- On a phone on its side the picture is smaller, the box tighter and the text a little smaller, so the first boat card shows picture, the Ear's line and both buttons. New build, v36.
+- Upright phone and desktop: unchanged.
+
+**Broke** — nothing. Battery green on arrival and after (ALL SUITES PASSED); dead functions 0; `moved.js` 0 moved, 189 held. The new card check in the browser run failed on the old build first.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Meet a boat under water, press Signal, phone on its side | sea, landscape | the picture small and whole, the buttons easy to reach; is the picture too small now? |
+| 2 | Open any long card sideways (the second boat card) | landscape | it opens at the top; "Carry on" still needs one scroll. Acceptable? |
+| 3 | Same cards, phone upright | sea, portrait | nothing changed from before |
+
+**What the playtest found**
+- Browser playtest RAN (box Chromium; `playwright install` was refused by the network, as expected): phone, landscape, desktop: nothing past the edge, 0 console errors, 0 failed requests. Map 40% / 63% / 52%. Under 44 px unchanged (chart and Options buttons, 36-40 px).
+- **The long boat card ("Signalled") still needs one scroll to reach "Carry on" in landscape** — MOBILE, BUTTONS — Verified
+  Evidence: `tests/out/landscape/21-boat-signal.png`, `browse.md` cards line
+  Fix, if obvious: hide the picture on the second card or shrink the text further; that is a taste call, so a question below   Impact: cosmetic
+- Opened `landscape/20-boat-card.png`, `21-boat-signal.png`. Phone and desktop cards read by the audit line only (every button on screen, box at its top), not opened.
+- Bots, 40 x 300: 7 of 40 died (6 air, 1 hull); no invariant broken over 9966 turns; 5 of 36 items ever held; median 3 crates banked (the income question, yours). Yesterday's report said 0 deaths for the same run; I did not find why the count differs. First hour: collision hull cost 8, explained. Dead functions 0.
+
+**Questions for Sean**
+- On a phone on its side, may a long card hide its picture so every button fits without a scroll?
+
+**Tomorrow** — D12 item 2: a real rotation with the chart open, 375x812 to 812x375.
+
+---
+
 ## 2026-11-29 — D12 item 1 done: the boat cards, seen in a browser; landscape cuts them off
 
 **Changed**

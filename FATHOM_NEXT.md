@@ -75,7 +75,7 @@ built this and lost it to a refused push; this is the rebuild.)
     asked-for id absent).
   - My calls: none that change the game. **Knob:** none; this is a read.
 
-- **B6 — OPEN, VERIFIED 2026-11-29: a card's picture fills a landscape phone, and
+- **B6 — BUILT 2026-11-30 (v36), in part; see the ledger at the end of this entry.** (Original, verified 2026-11-29: a card's picture fills a landscape phone, and
   its buttons are below the fold.** At 812x375 the card box is capped at 94vh and
   scrolls (`#card-box`, `overflow-y: auto`), but `#card-art` is sized by the card's
   width (`font-size: calc((var(--card-w) - 1.8rem) / 15.6)`), so the art takes
@@ -92,6 +92,22 @@ built this and lost it to a refused push; this is the rebuild.)
     the picture gets in landscape. The mechanical half (reset `#card-box`
     `scrollTop` in `cardOpen`) needs no taste. Build both tomorrow, the picture
     capped by height in the existing landscape block, and say the cap in the ledger.
+  - **Built 2026-11-30 (v36).** `cardOpen` resets `#card-box` `scrollTop` to 0, so
+    every card opens at its top. A landscape block (`orientation: landscape` and
+    `max-height: 520px`, right after the card rules) sizes `#card-art` by height too
+    (`min(width-based, 2vh)`), tightens the box padding and sets the card body to
+    0.86rem. `browse.js` now audits every open card: buttons off screen, box
+    scrolled; it printed a failure on the old build and passes the first boat card.
+  - Measured (812x375): boat card 1 — art, title, Ear's line and both buttons all on
+    screen, box at its top (was art only). Boat card 2 ("Signalled", four
+    paragraphs) — opens at its top with the picture whole, but "Carry on" is still
+    below the fold, reachable by scrolling the box. STILL TRUE for long cards; I did
+    not hide the art or shrink the text further (taste). Phone and desktop: every
+    button on screen, unchanged. Only the boat cards were opened; other cards share
+    the box and the rule.
+  - My calls: the 2vh cap, the 0.86rem body, the 0.5rem padding. **Knob:** delete the
+    `THE PHONE ON ITS SIDE (B6)` media block (the cap) and the `scrollTop = 0` line
+    in `cardOpen` (the reset).
 
 ### DECIDED — Sean's words, or verification with no taste in it
 

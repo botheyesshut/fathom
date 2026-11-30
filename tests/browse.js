@@ -133,6 +133,11 @@ function auditInPage() {
     const cs = getComputedStyle(el);
     if ((cs.overflowX === 'hidden' || cs.overflowX === 'clip') && el.scrollWidth > el.clientWidth + 2) clipped.push({ el: name(el), scroll: el.scrollWidth, client: el.clientWidth });
   }
+  // B6: with a card up, its buttons and the top of its box must be on screen as it opens.
+  const cardEl = document.getElementById('card');
+  const cardUp = !!(cardEl && seen(cardEl));
+  const cardOff = cardUp ? Array.from(document.querySelectorAll('#card-choices button')).filter(b => { const r = b.getBoundingClientRect(); return r.bottom > H + 1 || r.top < 0; }).map(b => name(b)) : [];
+  const cardScrollTop = cardUp ? Math.round(document.getElementById('card-box').scrollTop) : 0;
   const panelIds = ['brief', 'card', 'chart', 'inventory', 'muster', 'port', 'options', 'bestiary', 'trade', 'transcript', 'gameover'];
   const panelsOpen = panelIds.filter(id => { const e = document.getElementById(id); return e && seen(e); });
   const chartEl = document.getElementById('chart-container');
@@ -144,7 +149,7 @@ function auditInPage() {
     pageOverflowX: document.documentElement.scrollWidth - W,
     pageOverflowY: document.documentElement.scrollHeight - H,
     controlsSeen: controls.length,
-    offRight, offBottom, small, clipped, cutOff, panelsOpen,
+    offRight, offBottom, small, clipped, cutOff, panelsOpen, cardUp, cardOff, cardScrollTop,
     chartH: chartRect ? Math.round(chartRect.height) : null,
     controlsRow: rowRect ? { top: Math.round(rowRect.top), bottom: Math.round(rowRect.bottom), right: Math.round(rowRect.right), buttons: row.querySelectorAll('button').length } : null,
   };
@@ -306,6 +311,8 @@ function summarise(report) {
     L.push('- controls wholly BELOW the viewport: ' + (offB.length ? offB.map(h => h.el + ' (at ' + h.steps.slice(0, 3).join('/') + (h.scrollsIn ? ', reachable: ' + h.scrollsIn + ' scrolls' : ', NOTHING SCROLLS') + ')').join('; ') : 'none'));
     const cut = hits('cutOff');
     L.push('- controls CUT OFF by the bottom edge, nothing to scroll: ' + (cut.length ? cut.map(h => h.el + ' (' + h.by + ' px, at ' + h.steps.slice(0, 3).join('/') + ')').join('; ') : 'none'));
+    const cardSteps = steps.filter(s => s.audit && s.audit.cardUp);
+    if (cardSteps.length) { const bad = cardSteps.filter(s => s.audit.cardOff.length || s.audit.cardScrollTop > 0); L.push('- cards: ' + cardSteps.length + ' seen; ' + (bad.length ? 'BUTTONS OFF SCREEN OR BOX SCROLLED at ' + bad.map(s => s.step + (s.audit.cardOff.length ? ' [' + s.audit.cardOff.join(', ') + ']' : '') + (s.audit.cardScrollTop ? ' scrollTop ' + s.audit.cardScrollTop : '')).join('; ') : 'every button on screen, box at its top')); }
     const chartHs = steps.filter(s => s.audit && s.audit.chartH !== null && !s.audit.panelsOpen.length).map(s => s.audit.chartH);
     if (chartHs.length) { const lo = Math.min(...chartHs); L.push('- the map on the main screen, smallest height: ' + lo + ' px of ' + r.viewport.height + ' (' + Math.round(100 * lo / r.viewport.height) + '%)' + (lo < r.viewport.height / 3 ? ' — UNDER A THIRD' : '')); }
     L.push('- page wider than the viewport: ' + (overflowX.length ? overflowX.join(', ') + ' px' : 'never'));
