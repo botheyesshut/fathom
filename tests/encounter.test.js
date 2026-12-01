@@ -78,6 +78,11 @@ vm.runInContext(script + [
   'function __card() { return cardNow; }',
   'const __rand0 = rand; function __rand(v) { rand = v == null ? __rand0 : (() => v); }',
   'function __signalButton() { sailTap(); }',
+  'function __tips(v) { tipsOn = v; }',
+  'function __briefOpen() { return briefOpen; }',
+  'function __eyeStep(g) { return eyeStep({ q: g.q, r: g.r }); }',
+  'function __storm(n) { const r0 = rainHere; rainHere = () => true; const h0 = state.hull; let whole = true; for (let i = 0; i < n; i++) { state.moves++; stormTick(); whole = whole && Number.isInteger(state.hull); } rainHere = r0; return { from: h0, to: state.hull, whole: whole }; }',
+  'function __still(n) { const r0 = rainHere; rainHere = () => false; state.still = true; state.water = 10; const a0 = state.air; let whole = true; for (let i = 0; i < n; i++) { state.moves++; waterTick(); whole = whole && Number.isInteger(state.air); } rainHere = r0; state.still = false; return { from: a0, to: state.air, whole: whole }; }',
   'function __labels() { return cardNow ? cardNow.choices.map(c => c.label) : []; }',
   'function __pick(label) { const i = cardNow ? cardNow.choices.findIndex(c => c.label === label) : -1; if (i < 0) return false; cardPick(i); return true; }',
   'function __body() { return cardNow ? cardNow.body.join(" ").replace(/<[^>]+>/g, " ") : ""; }',
@@ -375,6 +380,87 @@ fresh(); S.standing = {}; d8 = sb.__ship('destroyer', 'libertines', 6); d8.hosti
 check(!S.dcPending, 'a destroyer more than 3 hexes off does not turn', '');
 sb.__rand(null);
 check(X.DC_REACH === 180 && X.dcReach(60) === 1 && X.dcReach(120) === 0.6 && X.dcReach(180) === 0.3 && X.dcReach(181) === 0, 'the reach bands are 1, 0.6, 0.3, then nothing below 180 m', '');
+
+//--- 10. SEAN ON THE PHONE, 2026-12-01 --------------------------------------------
+// "I selected move closer. It took me one hex southwest and stopped to give me a
+// tutorial message. After that the boat was gone. When I went again to the ne ...
+// I got the same boat alert." / "When you repeatedly hit attack, only the text
+// changes." / "the hull reading goes out at least ten decimal points."
+console.log('\n--- 10. THE CHASE, THE ORDERS, THE ROUND, THE GAUGES (Sean, 2026-12-01) ---');
+sb.__tips(true);
+// (a) An order owed this turn does not open over a sail's card, nor the moment it closes.
+fresh(); S.ordersSaid = []; S.ordersAt = null; sb.closeBrief();
+sh = sb.__ship('merchant', 'mariners', 6);
+X.shipsTick(); sb.updateHUD();
+check(kind() === 'sail' && !sb.__briefOpen(), 'a Standing Order owed this turn waits while a sail\'s card is up', 'card ' + kind() + ', brief ' + sb.__briefOpen());
+sb.__pick('Slip away');
+check(!sb.__card() && !sb.__briefOpen(), '...and does not surface the moment the card closes, on the same turn', 'brief ' + sb.__briefOpen());
+S.moves++; sb.updateHUD();
+check(sb.__briefOpen(), '...it comes on a quiet turn after', 'brief ' + sb.__briefOpen());
+sb.closeBrief();
+// (b) One already on screen comes down, owed again, when a card opens over it.
+fresh(); S.ordersSaid = []; S.ordersAt = null; sb.closeBrief();
+sb.updateHUD();
+const owed = S.ordersSaid.slice();
+sh = sb.__ship('merchant', 'mariners', 6);
+X.shipsTick();
+check(owed.length === 1 && kind() === 'sail' && !sb.__briefOpen() && S.ordersSaid.indexOf(owed[0]) < 0,
+  'an order on screen when a sail\'s card opens is taken down and owed again', 'had ' + owed.join(',') + ', now ' + S.ordersSaid.join(','));
+// (c) Under way, no order opens over the moving boat.
+fresh(); S.ordersSaid = []; S.ordersAt = null; sb.closeBrief();
+S.travel = [{ q: S.q + 3, r: S.r }]; S.moves++; sb.updateHUD();
+check(!sb.__briefOpen(), 'nor while the boat is walking a course', 'brief ' + sb.__briefOpen());
+S.travel = null;
+sb.__tips(false);
+
+// (d) A chase steers round land instead of quitting on its first step.
+fresh();
+for (let k = -3; k <= 3; k++) sb.setTile(S.q - 1, S.r + k, 'stone', true);   // a wall hard against her bow
+sh = sb.__ship('merchant', 'mariners', 5); sh.known = false; sh.seen = true; sh.carded = true; sh.prog = -1e6;
+const eyeShut = sb.__eyeStep(sh) === null;
+sb.approachShip(sh.id);
+const steps = sb.__chase();
+check(eyeShut && kind() === 'colours', 'with the land square across her bearing, closing on her goes round it and reads her colours', 'eye step ' + (eyeShut ? 'shut' : 'open') + ', ' + steps + ' steps, card ' + kind());
+check(!said().some(t => /way ahead is not open/.test(t)), '...and never says the way ahead is not open', said().filter(t => /Helm is yours|helm back/.test(t))[0] || 'no hand-back');
+
+// (e) The same sail coming back over the horizon is a line, not a second card.
+fresh();
+sh = sb.__ship('merchant', 'mariners', 6);
+X.shipsTick();
+sb.__pick('Slip away');
+sh.evaded = false;
+sh.q -= 10; X.shipsTick();
+sh.q += 10; L.length = 0; X.shipsTick();
+check(!sb.__card() && said().some(t => /the same/i.test(t)), 'a sail that has had her card, back in sight, is one line and no card', said().filter(t => /same|Sail/.test(t))[0] || 'nothing said');
+
+// (f) A round of the action is an event: what the shot did, what came back.
+fresh();
+S.torpedoes = 0; S.armament = 'harpoon';
+sh = sb.__ship('naval', 'libertines', 1); sh.known = true; sh.seen = true; sh.carded = true;
+X.attackFromButton();
+const hp9 = sh.hp, hull9 = S.hull;
+sb.__rand(0.5);
+sb.__pick('Fire the harpoon gun');
+sb.__rand(null);
+c = sb.__card();
+const bt = c && c.beat;
+check(!!bt && bt.ours === hp9 - sh.hp && bt.ours > 0 && bt.herFrom === hp9, 'the round\'s card carries what the shot did', bt ? 'ours ' + bt.ours + ' of ' + hp9 : 'no beat');
+check(!!bt && bt.hers === hull9 - S.hull && bt.hers > 0, '...and what came back', bt ? 'hers ' + bt.hers + ', hull ' + hull9 + ' -> ' + S.hull : 'no beat');
+check(/Hit · \d+ into her/.test(c.body.join(' ')) && /She answers · \d+ off us/.test(c.body.join(' ')) && /class="gauge"/.test(c.body.join(' ')),
+  '...as a banner for each, over two gauges', (c.body.join(' ').match(/Hit · \d+ into her|She answers · \d+ off us/g) || []).join(' / '));
+sh.hp = 1;
+sb.__pick('Fire the harpoon gun');
+c = sb.__card();
+check(!!c && c.kind === 'result' && c.sinking === true && c.beat && c.beat.sunk, 'and the shot that sinks her opens a card where she goes down out of the picture', c ? c.kind + ', sinking ' + c.sinking : 'no card');
+
+// (g) The gauges read whole numbers. A storm wears 0.22 a turn and the still
+// breathes 0.5; both used to land on the hull and the air as they were.
+fresh();
+const storm = sb.__storm(200);
+check(storm.whole && Math.abs((storm.from - storm.to) - 44) <= 1, 'two hundred turns lying in a sea: whole points every turn, the same 0.22 a turn', storm.from + ' -> ' + storm.to);
+fresh();
+const still = sb.__still(40);
+check(still.whole && Math.abs((still.from - still.to) - 20) <= 1, 'forty turns of the still: whole breaths every turn, the same 0.5 a turn', still.from + ' -> ' + still.to);
 
 console.log('\n' + (fail === 0 ? 'THE ENCOUNTER HOLDS — ' + ok + ' checks' : fail + ' FAILED of ' + (ok + fail)));
 process.exit(fail === 0 ? 0 : 1);

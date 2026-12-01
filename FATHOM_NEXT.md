@@ -1,4 +1,4 @@
-# FATHOM — START HERE (last updated 2026-11-21)
+# FATHOM — START HERE (last updated 2026-12-01)
 
 ## THE BUILD QUEUE — read this first; the nightly run builds from it (opened 2026-10-26)
 
@@ -108,6 +108,12 @@ built this and lost it to a refused push; this is the rebuild.)
   - My calls: the 2vh cap, the 0.86rem body, the 0.5rem padding. **Knob:** delete the
     `THE PHONE ON ITS SIDE (B6)` media block (the cap) and the `scrollTop = 0` line
     in `cardOpen` (the reset).
+  - **CLOSED 2026-12-01 (Opus, v37) — the open question is answered without hiding
+    the picture.** On a phone on its side the card is wider and its choices sit in a
+    column beside the words, held at the top while the words scroll; upright, the
+    choices are pinned to the card's foot. `browse.js`: "cards: 3 seen; every button on
+    screen" at 375x812 and 812x375, the long "Signalled" card included. Nothing for
+    Sean to answer. See the ledger entry SEAN'S PHONE, 2026-12-01.
 
 ### DECIDED — Sean's words, or verification with no taste in it
 
@@ -683,6 +689,41 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
       nothing on foot is ever played. A persona that goes ashore, or `delve.js`
       further.
 
+- **D13. A ship that goes down is a wreck on the bottom, and you can follow her
+  down** (Sean, 2026-12-01). SEAN: *"When a ship goes down, why not add that ship
+  as a wreck to the bottom of the sea? Bonus: if the sub could follow the boat
+  down, that would be really cool."*
+  - **BUILDING 2026-12-01 (Opus, day session).** If this line still says BUILDING
+    and no ledger entry says it landed, the night builds it from this spec. Every
+    word and number below is decided; nothing needs taste.
+  - She goes to the bottom of the hex she sank in, as a `hull` prize (a wrecked
+    boat, the same thing `maybeShelfWreck` lays), at `cellRun(q, r, 0).floor`.
+    That only happens if the floor is at least 60 m down and nothing already rests
+    at that depth in the hex.
+  - Half her hold goes down with her: `SUNK_KEEPS = 0.5`, rounded down. The rest
+    comes aboard as it always has. Her deck holds her sunk crates, as `crate` loot
+    in her biggest rooms, on top of a wreck's ordinary loot. No tenant (she sank
+    minutes ago), and not `picked`. A ship sunk in a duel you watched takes her
+    whole hold down.
+  - Lines:
+    - `${off} crate(s) off her before she goes. The rest goes down with her.`
+    - `She settles on the bottom in ${at} m. The chart has where she lies.`
+  - Remembered in `state.sunk` (`{ q, r, d, hull, culture, crates }`). It is reset
+    by `restart()`, saved, restored by `resumeGame`, and laid again by
+    `ensureChunk` after the chunk is generated.
+  - **Follow her down.** On the "She is gone" card, when she left a wreck within
+    one hex and the boat is on the surface, a choice: **Follow her down** (sub:
+    `She settles in about ${at} m`).
+    - It moves the boat onto her hex if needed, then dives one step at a time on a
+      700 ms timer. Each step is a real `changeDepth(diveStep)` and says the next
+      of `FOLLOW_LINES`.
+    - It stops at her depth, where the wreck boards as any wreck does. It also
+      stops at the hull's safe depth: `She goes on down past where the ${sub} can
+      follow. The chart has where she lies.`
+    - It stops on `diveBlocked`, on any `autoHazard`, or when a card opens.
+  - Knobs: `SUNK_KEEPS = 0` (all of her hold comes off, as before, and the wreck
+    is a wreck's ordinary loot). Delete the `Follow her down` choice.
+
 ### ASK — his calls; a `SEAN:` line under any of these moves it up
 
 **Answered 2026-11-21** (his words are under DECIDED, above D5). Moved to
@@ -737,6 +778,142 @@ A2 and A3.
 - **A15 → D6 (2026-11-21).** Start muted, with a hint. SEAN: *"A15 yes"*.
 - **A8 → D11 (2026-11-21).** Cities are rare. SEAN: *"use your best judgment"*:
   measure first, then build only if the world allows it.
+- **A16. Fighting a ship from under the water** (2026-12-01). SEAN: *"We fought on
+  the surface (must i be on the surface at the beginning? It's a terrible way for
+  a submarine to fight. We should put in the tutorial that captains should try to
+  get underwater weaponry as soon as they can -- and then we'll need to find
+  reasons for them to still fight on the surface sometimes)."*
+  - **Today:** yes, a ship can only be fought on the surface. `shipInReach`
+    refuses at any depth, and under water the only choice is to break off. So a
+    tutorial line telling captains to get underwater weapons would promise
+    something the game does not do.
+  - **My proposal:**
+    - From the first step down (60 m), a sail within torpedo range (3 hexes) can
+      be torpedoed: an Attack choice from the Ear's contact, or from the card.
+    - Her guns cannot reach you. A destroyer answers with the D8 depth-charge
+      pass, and an unarmed hull runs.
+    - A ship sunk from below takes her **whole** hold down with her (D13): no
+      crates come aboard, and it is all on the bottom for the dive.
+  - **The reasons to fight on the surface, then:**
+    - The harpoon gun is a deck gun. It works only on the surface and costs
+      nothing to fire, while torpedoes are scarce (2 relics for 3).
+    - A hull sunk from the surface gives up half her hold at once. One sunk from
+      below gives up nothing until you go down for it.
+    - Hailing, trading and reading her colours happen on the surface.
+    - Water too shallow to dive in.
+  - **The tutorial line, once the attack exists** (a Standing Order, the first
+    time a sail is in torpedo reach): *"A submarine on the surface is a small
+    gunboat with a thin skin. Get torpedoes aboard: from sixty metres down they
+    reach three hexes, and her guns cannot answer. Fight up here only when the
+    prize is worth taking whole."*
+  - Waiting on a yes, or changes.
+
+---
+
+## SEAN'S PHONE, 2026-12-01 — the chase, the orders, the round, the gauges, and landscape (v37)
+
+Sean played a new game on his Android phone and sent a landscape screenshot. His
+words, the parts this entry answers:
+
+> *"Landscape mode on phone is all kinds of wacky."*
+> *"I started a new game and went one hex northeast, which was also beside the
+> pier. I got a Sail Ho pop up. I selected move closer. It took me one hex
+> southwest and stopped to give me a tutorial message. After that the boat was
+> gone. When I went again to the ne, the same hex I'd been in, I got the same boat
+> alert."*
+> *"When you repeatedly hit attack, only the text changes. We need a more obvious
+> and interesting return from the program than that. It feels numb or broken at
+> present."*
+> *"I note that the hull reading goes out at least ten decimal points. That's wrong."*
+
+What was under each, measured before it was touched:
+
+1. **Three faults made the Sail Ho run.** Reproduced headlessly from a new game.
+   - The dock's Standing Order opened in the same turn as the SAIL HO card.
+     `ordersTick` never asked whether an encounter card was up, so the order sat
+     under the card and was uncovered the moment Approach closed it. That read as
+     "stopped to give me a tutorial message".
+   - The chase steered with `eyeStep`, which only takes a hex strictly nearer the
+     mark. With the pier between the boat and her there is no such hex, so the
+     chase ended on its first step: "the way ahead is not open". Placing a sail
+     across land from the start: **0 of 40 chases reached her before, 35 of 37
+     after**. The other two were outrun, which is a fair end to a chase.
+   - Out of sight past nine hexes a sail is forgotten (`seen` drops). The same hull
+     sliding under the horizon and back drew a second SAIL HO card as a stranger.
+2. **The hull decimals.** Storm wear took `STORM_HULL` 0.22 straight off the hull,
+   and the HUD prints the number raw: `100 -> 56.00000000000023` over 200 turns
+   lying in a sea. The still's `STILL_AIR` 0.5 did the same to the air (349.5).
+   Nothing else in the file writes a fraction to either.
+3. **The numb round.** Each press of the attack redrew the same card, with the
+   same picture and new sentences.
+4. **Landscape.** His phone on its side, inside a browser tab with its own
+   toolbar, is about 869x285. The HUD's grid row was as tall as the log beside
+   it, so the chart got what was left: a strip 140 px high, with the porthole over
+   a third of it.
+
+What changed (my calls, each with its knob):
+
+- **The orders wait their turn.** `ordersMayShow()`: no Standing Order or tip
+  while an encounter card is up, or while the boat is walking a course, a chase or
+  the way back. An encounter card counts as the turn's one window, because
+  `cardOpen` sets `ordersAt`. One already on screen when a card opens comes down
+  and is owed again (`briefGiveBack`).
+  Knob: drop the `cardNow` and travel tests from `ordersMayShow`.
+- **The chase steers round land.** `chaseStep`: the first step of the shortest
+  way over open surface water to her, searched no further than `d + 6` (16 at
+  most). Only her own track is charted, as before. A heading tapped on the chart
+  still steers strictly by eye.
+  Knob: `chaseStep` returning `eyeStep(goal)`.
+- **One card per sail.** `sh.carded` is set when her SAIL HO card opens. After that
+  a sighting is the Mate's one line ("the same merchant, west of us, 0.3 km"), and
+  the Close button goes after her. A chased sail that makes her harbour now says
+  where ("she has made her harbour at Long Stair"). A carded sail that makes port
+  in sight gets one PORT line. It is not a SAIL line, so it does not halt a course.
+- **Whole numbers on the gauges.** The storm pays a whole point on the turns where
+  `moves × 0.22` crosses an integer, and the still pays a whole breath every
+  other turn. Both rates are unchanged, and neither needs a new field or a dice
+  roll. A save holding a fraction comes back rounded, never to zero. The HUD
+  rounds too.
+- **The round lands.** A banner pops in with what the shot did ("Hit · 7 into
+  her"). A second follows a beat later with what came back ("She answers · 2 off
+  us").
+  - Her hull and ours are gauges that slide down, and the piece just lost flares
+    red.
+  - The picture jolts when she is hit; the card shakes with a red bloom when we
+    are.
+  - The shot that sinks her: the sea closes over the picture from the waterline
+    up as she lists, and it settles on open sea.
+  - Anything that takes hull, from any cause, flashes the HUD reading and gives a
+    short buzz on a phone (`hullStruck`). The buzz has its own switch in Options:
+    **Vibration**.
+  - `prefers-reduced-motion` drops the jolts.
+  - Knob: `beatHtml` returning ''. The gauges are two lines in `actionShow`.
+- **Card buttons stay under the thumb.** Upright, the choices are pinned to the
+  card's foot. On a phone on its side the card is wider and the choices sit in a
+  column beside the words. This closes B6's open question without hiding the
+  picture.
+- **Landscape gives the chart its height.** The chart takes the whole left side.
+  Readings, log and controls stack on the right. The readings are one row, with
+  "0 bank" beside the hold.
+  - The log is three lines at the least, more when the height is there.
+  - The dive arrows and the action buttons come before the sonar dial, which
+    scrolls.
+  - The porthole is capped by height.
+  - `browse.js` at 812x375: the map 375 of 375 px (was 236, 63%). Every card's
+    buttons are on screen. At 869x285 every button is on screen and only the dial
+    scrolls.
+  - Knob: the `THE PHONE ON ITS SIDE (812x375)` block in the CSS.
+
+Guarded by `encounter.test` §10 (14 checks). Against the old build, 13 of the 14
+fail, including the storm's `56.00000000000023`.
+
+Not done, and why:
+
+- **"Must I be on the surface at the beginning?" Yes.** Today a ship can only be
+  engaged on the surface: `shipInReach` refuses at any depth. Under water you can
+  only break off. See A16.
+- **Sunk ships as wrecks, and following her down.** This one is building now; see
+  the next entry, or D13 if the session ended first.
 
 ---
 

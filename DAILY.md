@@ -8,6 +8,43 @@ BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
 
+## 2026-12-01 (day, Opus, from Sean's phone) — the chase, the orders, the round, the gauges, landscape (v37)
+
+Not a night: a day session on Sean's playtest. The ledger entry SEAN'S PHONE,
+2026-12-01 in `FATHOM_NEXT.md` has the measurements.
+
+**Changed**
+- Approach the vessel steers round the pier and headlands. It used to quit after
+  one hex with "the way ahead is not open": 0 of 40 such chases reached the sail
+  before, 35 of 37 after.
+- A Standing Order or tip never opens over a ship's card, or while the boat is
+  under way.
+- A sail that has had her card is one line when she comes back into sight, not a
+  second card.
+- The hull and air gauges read whole numbers. Storm wear and the still now pay in
+  whole points, at the same rates.
+- The action: a banner for each shot and each reply, two hull gauges that slide,
+  the picture jolts, the card shakes, a sinking picture, and the HUD and the phone
+  feel every hit (Options: Vibration).
+- A phone on its side: the chart takes the whole left side. Card buttons sit
+  beside the words; upright, they are pinned to the card's foot. That answers B6's
+  question without hiding anything.
+
+**Broke** — nothing. Battery green; `encounter.test` §10 adds 14 checks (13 fail on the old build); dead functions 0; `browse.js` clean at phone and landscape.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Fire on a ship three or four times | surface, any hull | something new happens on every press |
+| 2 | Turn the phone on its side and sail about | main screen | the chart fills the left; nothing hidden |
+| 3 | Approach a sail with the pier or land in between | near the dock | she steers round and reads her colours |
+
+**Questions for Sean**
+- A16 in the queue: fight ships from under the water? A proposal, with the reasons to still fight on the surface.
+
+---
+
 ## 2026-12-01 — D12 item 2 done: turning the phone with the chart open is now watched every night
 
 **Changed**

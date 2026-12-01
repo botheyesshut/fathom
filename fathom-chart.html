@@ -693,6 +693,75 @@
   #card-body p.said { color: var(--lantern); }
   #card-body p.dim { color: var(--bone-dim); font-size: 0.86rem; }
   #card-body p.bad { color: #e8806a; }
+  /* THE ROUND (see `beatHtml`). Each press is an event with a shape: the banner
+     pops in, her reply lands a beat later, the gauges slide, the red sliver of
+     what was just lost flares and fades. */
+  #card-body .beat { margin: 0 0 0.6rem; font-family: 'JetBrains Mono', monospace; }
+  #card-body .beat > div {
+    font-size: 0.84rem; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 0.38rem 0.6rem; margin-bottom: 0.3rem; border-left: 3px solid;
+    animation: beatIn 0.42s cubic-bezier(.2, 1.5, .4, 1) both;
+  }
+  #card-body .beat-ours { color: var(--lantern); border-color: var(--lantern); background: rgba(244, 184, 96, 0.09); }
+  #card-body .beat-sunk { color: #f4d9a0; border-color: #f4d9a0; background: rgba(244, 217, 160, 0.10); animation-delay: 0.3s !important; }
+  #card-body .beat-hers { color: #ff9a80; border-color: #e8806a; background: rgba(232, 128, 106, 0.12); animation-delay: 0.38s !important; }
+  @keyframes beatIn {
+    0% { opacity: 0; transform: translateX(-12px) scale(1.08); }
+    60% { opacity: 1; transform: translateX(2px) scale(1); }
+    100% { opacity: 1; transform: none; }
+  }
+  #card-body .gauge { display: grid; grid-template-columns: 2.4rem 1fr; column-gap: 0.6rem; row-gap: 0.1rem; align-items: center; margin: 0.35rem 0; }
+  #card-body .gauge b {
+    font-family: 'JetBrains Mono', monospace; font-weight: normal;
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sonar);
+  }
+  #card-body .gauge .gb { position: relative; height: 9px; background: rgba(94, 184, 154, 0.08); border: 1px solid var(--sonar-dim); }
+  #card-body .gauge .gf {
+    position: absolute; left: 0; top: 0; bottom: 0; width: var(--to);
+    background: var(--sonar); animation: gaugeDrop 0.8s ease-out 0.15s both;
+  }
+  #card-body .gauge .gx { position: absolute; top: 0; bottom: 0; background: #ff7a5c; animation: gaugeLost 1.5s ease-out 0.2s both; }
+  #card-body .gauge span { grid-column: 2; font-size: 0.84rem; color: var(--bone-dim); line-height: 1.3; }
+  @keyframes gaugeDrop { from { width: var(--from); } to { width: var(--to); } }
+  @keyframes gaugeLost { 0% { opacity: 1; } 100% { opacity: 0; } }
+  /* She is hit: the picture jolts and flashes. We are hit: the whole card does,
+     a beat after the banner says so, with a red bloom at its edge. */
+  #card-art.struck { animation: artStruck 0.5s ease-out; }
+  @keyframes artStruck {
+    0% { transform: none; filter: brightness(2.4); }
+    18% { transform: translateX(-7px) rotate(-1.2deg); }
+    38% { transform: translateX(6px) rotate(0.9deg); filter: brightness(1.5); }
+    60% { transform: translateX(-3px); }
+    100% { transform: none; filter: none; }
+  }
+  #card-box.shaken { animation: boxShaken 0.5s ease-out 0.38s; }
+  @keyframes boxShaken {
+    0%, 100% { transform: none; }
+    20% { transform: translate(-6px, 2px); box-shadow: 0 0 0 1px #e8806a, 0 0 34px rgba(232, 128, 106, 0.55); }
+    45% { transform: translate(5px, -2px); }
+    70% { transform: translate(-2px, 1px); }
+  }
+  /* She goes: the sea closes over her from the waterline up, and she lists as it does. */
+  #card-art.sinking {
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 50%); mask-image: linear-gradient(to bottom, #000 50%, transparent 50%);
+    -webkit-mask-size: 100% 200%; mask-size: 100% 200%;
+    animation: artSinking 3.2s ease-in 0.5s both;
+  }
+  @keyframes artSinking {
+    0% { -webkit-mask-position: 0 0; mask-position: 0 0; transform: none; }
+    100% { -webkit-mask-position: 0 100%; mask-position: 0 100%; transform: rotate(7deg); }
+  }
+  /* The HUD's hull reading, when anything takes hull (see `hullStruck`). */
+  .stat.struck .stat-value { animation: hullStruck 0.9s ease-out; }
+  .stat.struck .bar { animation: hullBar 0.9s ease-out; }
+  @keyframes hullStruck {
+    0% { color: #ff6a4c; transform: scale(1.35); text-shadow: 0 0 10px rgba(255, 106, 76, 0.8); }
+    100% { transform: none; text-shadow: none; }
+  }
+  @keyframes hullBar { 0% { box-shadow: 0 0 8px 1px rgba(255, 106, 76, 0.9); } 100% { box-shadow: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    #card-body .beat > div, #card-body .gauge .gf, #card-art.struck, #card-box.shaken, .stat.struck .stat-value { animation: none !important; }
+  }
   #card-body p.good { color: #8fd0a8; }
   #card-body .fact { display: flex; gap: 0.6rem; margin: 0 0 0.3rem; font-size: 0.9rem; }
   #card-body .fact b {
@@ -700,7 +769,17 @@
     font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sonar);
     padding-top: 0.22rem;
   }
-  #card-choices { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.8rem; }
+  /* THE BUTTONS STAY UNDER THE THUMB. A long card scrolled its choices off the
+     bottom — a round of the action is press, read, press, and the second press
+     had to scroll for its button every time; on a phone on its side even "Carry
+     on" sat below the edge (B6). Pinned to the foot of the card, the words scroll
+     under them and the picture keeps its place. */
+  #card-choices {
+    display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.8rem;
+    position: sticky; bottom: -0.8rem; z-index: 1;
+    margin-bottom: -0.8rem; padding: 0.5rem 0 0.8rem;
+    background: var(--abyss); box-shadow: 0 -12px 12px -8px var(--abyss);
+  }
   #card-choices .btn {
     display: block; width: 100%; min-height: 48px; text-align: left;
     padding: 0.5rem 0.8rem; font-size: 0.8rem; letter-spacing: 0.1em;
@@ -713,9 +792,22 @@
   /* THE PHONE ON ITS SIDE (B6). The picture is sized by the card's width, so at
      375 px of height it took the whole screen and the buttons sat below the fold.
      Here it is sized by height too, and the box starts at the top (cardOpen). */
+  /* AND THE BUTTONS GO BESIDE THE WORDS (2026-12-01). On its side a phone has width
+     to spare and no height: pinned under the words, two choices took half of a
+     285 px screen and her answer sat beneath them. So a wider card, the picture and
+     the telling on the left, the choices in a column of their own on the right,
+     held at the top while the words scroll. */
   @media (orientation: landscape) and (max-height: 520px) {
     #card-art { font-size: min(calc((var(--card-w) - 1.8rem) / 15.6), 2vh); margin-bottom: 0.3rem; }
-    #card-box { padding: 0.5rem 0.8rem; }
+    #card-box {
+      --card-w: min(94vw, 44rem); padding: 0.5rem 0.8rem;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 36%); column-gap: 0.9rem; align-content: start;
+    }
+    #card-art, #card-title, #card-body { grid-column: 1; }
+    #card-choices {
+      grid-column: 2; grid-row: 1 / span 3; align-self: start;
+      position: sticky; top: 0; bottom: auto; margin: 0; padding: 0.2rem 0 0; box-shadow: none;
+    }
     #card-body { font-size: 0.86rem; line-height: 1.32; }
   }
   #longpress-tip {
@@ -1082,21 +1174,48 @@
   /* THE PHONE ON ITS SIDE (812x375). Stacked, the HUD, the log, the sonar dial and
      two rows of buttons filled all 375 px and the chart got none — measured, 2026-10-26,
      and MORE pushed MUSTER and OPTIONS past the bottom edge with nothing to scroll.
-     So two columns: the boat's readings and the chart on the left, the log over the
-     controls on the right. The controls column is the one that gives way — it scrolls —
-     and the chart keeps the whole height beneath the HUD. */
+     So two columns: the chart on the left, and the boat's readings, the log and the
+     controls stacked on the right. The controls are the part that gives way — they
+     scroll.
+     THE CHART TAKES THE WHOLE LEFT SIDE, top to bottom (2026-12-01). It used to sit
+     under the HUD, and the HUD's row was as tall as the LOG beside it, so the chart got
+     whatever the log left over. Sean's phone on its side, inside a browser tab with its
+     own toolbar, is 869x285: the readings floated in a half-empty band and the chart was
+     a strip 140 px high with the porthole over a third of it. "Landscape mode on phone
+     is all kinds of wacky." The readings are four numbers; they go to the top of the
+     right column, and the log gets three lines under them. */
   @media (orientation: landscape) and (max-height: 520px) {
     body {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 54%);
-      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 50%);
+      grid-template-rows: auto auto minmax(0, 1fr);
     }
-    #hud { grid-column: 1; grid-row: 1; padding: 0.4rem 0.7rem 0.3rem; }
-    #chart-container { grid-column: 1; grid-row: 2; min-height: 0; }
-    #log-frame { grid-column: 2; grid-row: 1; margin: 0.4rem 0.5rem 0.3rem 0.3rem; }
-    #log { max-height: var(--log-h, 7.5rem); }
+    #chart-container { grid-column: 1; grid-row: 1 / -1; min-height: 0; }
+    #hud { grid-column: 2; grid-row: 1; padding: 0.25rem 0.6rem 0.05rem 0.4rem; gap: 0.2rem; background: none; }
+    #hud .stat { gap: 0.1rem; }
+    /* "0 bank" beside the hold, not under it: that second line was the only thing
+       making the readings' row taller than the four numbers need. */
+    #hud .stat:last-child { display: grid; grid-template-columns: auto 1fr; column-gap: 0.45rem; align-items: baseline; }
+    #hud .stat:last-child .stat-label { grid-column: 1 / -1; }
+    #hud .stat:last-child .stat-sub { margin-top: 0; }
+    #log-frame { grid-column: 2; grid-row: 2; margin: 0.2rem 0.5rem 0.25rem 0.3rem; }
+    /* Three lines at the least; more when the height is there (18.5rem is what the
+       readings, the log's frame and the whole controls column take, dial included). */
+    #log { max-height: var(--log-h, clamp(4.3rem, calc(100vh - 18.5rem), 7.5rem)); }
+    #log { max-height: var(--log-h, clamp(4.3rem, calc(100dvh - 18.5rem), 7.5rem)); }
+    /* The buttons a thumb uses every turn come before the dial it sets once a dive.
+       Upright, the dial sits on top and costs nothing; here it was the difference
+       between the action row on the screen and under the edge of it. */
+    #dive-controls { order: 1; }
+    #controls-row { order: 2; }
+    #controls-more { order: 3; }
+    #ping-power-row { order: 4; }
+    /* The porthole is sized by width, and a phone on its side has plenty of that:
+       at 285 px high it covered half the chart's height. Capped by height here too. */
+    #vp-art { font-size: min(2.3vw, 9px, 2.4vh); }
     #controls {
-      grid-column: 2; grid-row: 2; min-height: 0;
+      padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+      grid-column: 2; grid-row: 3; min-height: 0;
       overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
       touch-action: pan-y;
     }
@@ -7312,6 +7431,7 @@ function canClaimHere() {
 }
 
 let briefOpen = false;
+let briefShowing = null;   // the id of the order or tip on screen, so it can be handed back
 function showBrief(b) {
   const card = document.getElementById('brief');
   // NO CARD, NO SILENCE. If the element is missing — an old cached shell, a
@@ -7322,11 +7442,29 @@ function showBrief(b) {
   document.getElementById('brief-body').innerHTML = b.body;
   card.classList.add('show');
   briefOpen = true;
+  briefShowing = b.id || null;
 }
 function closeBrief() {
   const card = document.getElementById('brief');
   if (card) card.classList.remove('show');
   briefOpen = false;
+  briefShowing = null;
+}
+// A SAIL OUTRANKS A LESSON. When an encounter card opens over a Standing Order
+// or a tip, the lesson is taken down unread and owed again, so it comes back on
+// a quiet turn instead of surfacing the moment the card closes. That is what
+// Sean saw: "selected move closer. It took me one hex southwest and stopped to
+// give me a tutorial message" — the dock's order had opened under the sail's
+// card in the same turn, and closing the card uncovered it.
+function briefGiveBack() {
+  if (!briefOpen) return;
+  const id = briefShowing;
+  if (id && id.indexOf('tip:') === 0) pendingTips.unshift(id.slice(4));
+  else if (id && state.ordersSaid) {
+    const i = state.ordersSaid.indexOf(id);
+    if (i >= 0) state.ordersSaid.splice(i, 1);
+  }
+  closeBrief();
 }
 
 // A PANEL IS ALREADY A CONVERSATION. A card over the open harbour window puts
@@ -7339,10 +7477,19 @@ function anyPanelOpen() {
   }
   return false;
 }
+// ...AND SO IS AN ENCOUNTER CARD, AND SO IS A BOAT UNDER WAY. The orders arrive
+// between turns, with the helm in the captain's hand: never over a sail's card,
+// and never while the boat is walking a course, a chase or the way back, where
+// the card would sit on the screen while she sailed on behind it.
+function ordersMayShow() {
+  if (briefOpen || anyPanelOpen() || cardNow) return false;
+  if ((state.travel && state.travel.length) || state.autoTarget) return false;
+  return true;
+}
 
 function ordersTick() {
   if (!tipsOn || !gameStarted || !state.alive) return;
-  if (briefOpen || anyPanelOpen()) return;
+  if (!ordersMayShow()) return;
   if (!state.ordersSaid) state.ordersSaid = [];
   // ONE CARD PER TURN, WHATEVER ELSE HAPPENS — the same rule the log thread had
   // and for the same reason: a captain who moves once and gets three windows has
@@ -7378,7 +7525,7 @@ const TIP_TITLES = {
 };
 let pendingTips = [];
 function maybeShowTip() {
-  if (!pendingTips.length || briefOpen || anyPanelOpen()) return;
+  if (!pendingTips.length || !ordersMayShow()) return;
   if (state.ordersAt != null && state.ordersAt === (state.moves || 0)) return;
   const key = pendingTips.shift();
   state.ordersAt = (state.moves || 0);
@@ -7423,6 +7570,11 @@ function renderOptions() {
     + '<button class="opt-b' + (audioMuted ? ' off' : '') + '" data-opt="sound">'
     + (audioMuted ? 'Off' : 'On') + '</button></div>'
     + '<div class="opt-d">The boat\'s own noises — sonar, impacts, the bell at the dock.</div></div>'
+
+    + '<div class="opt"><div class="opt-h"><div class="opt-n">Vibration</div>'
+    + '<button class="opt-b' + (buzzOn ? '' : ' off') + '" data-opt="buzz">'
+    + (buzzOn ? 'On' : 'Off') + '</button></div>'
+    + '<div class="opt-d">A short buzz when the boat is hit, on a phone that has one.</div></div>'
 
     + '<div class="opt"><div class="opt-h"><div class="opt-n">Music</div>'
     + '<span class="opt-b off" id="opt-musicpct" style="cursor:default">' + pct + '%</span></div>'
@@ -7482,6 +7634,10 @@ function renderOptions() {
         try { localStorage.setItem('fathom-audio', audioMuted ? '0' : '1'); } catch (e) {}
         if (audioMuted) musicStopAll();
         else { audioEnsure(); sfx('contact'); musicUnlock(); musicNow = null; musicSync(); }
+      } else if (kind === 'buzz') {
+        buzzOn = !buzzOn;
+        try { localStorage.setItem('fathom-buzz', buzzOn ? 'on' : 'off'); } catch (e) {}
+        if (buzzOn) buzz(45);   // so the switch can be felt working
       } else if (kind === 'porthole') {
         vpSetOn(!vpOn);
       } else if (kind === 'tips') {
@@ -7501,7 +7657,7 @@ function renderOptions() {
       // innerHTML, which scrolls it back to the top under your thumb — the
       // fault the fader above was already cured of. The button is the only
       // thing that changed, so the button is the only thing redrawn.
-      const on = kind === 'sound' ? !audioMuted : kind === 'porthole' ? vpOn : tipsOn;
+      const on = kind === 'sound' ? !audioMuted : kind === 'porthole' ? vpOn : kind === 'buzz' ? buzzOn : tipsOn;
       node.textContent = on ? 'On' : 'Off';
       node.classList.toggle('off', !on);
     });
@@ -8141,6 +8297,11 @@ function sir() { const m = firstMate(); return (!m || m.machine) ? '' : ', sir';
 
 function cardOpen(c) {
   cardNow = c;
+  // THE TURN'S CARD. An encounter is this turn's one window, so a Standing Order
+  // owed now waits for a later turn — and one already up comes down, owed again
+  // (see `briefGiveBack`).
+  briefGiveBack();
+  state.ordersAt = state.moves || 0;
   if (state.passage && state.passage.running) state.passage.resume = true;   // ...and taken up again after
   if (state.travel) travelStop(null);          // nobody steers through a decision
   document.getElementById('card-title').textContent = c.title || '';
@@ -8156,7 +8317,23 @@ function cardOpen(c) {
   });
   document.getElementById('card').classList.add('show');
   document.getElementById('card-box').scrollTop = 0;   // B6: the next card opens at its top
+  // A new card starts with a still picture; a round's card jolts, a sinking one settles.
+  const artEl = document.getElementById('card-art');
+  if (artEl && artEl.classList) {
+    artEl.classList.remove('struck'); artEl.classList.remove('sinking');
+    if (c.sinking) {
+      artEl.classList.add('sinking');
+      // ...and when the sea has closed over her, the frame shows the sea, not a hole.
+      if (artEl.addEventListener) artEl.addEventListener('animationend', () => {
+        if (cardNow !== c) return;
+        c.scene = 'surface'; c.flag = null;
+        artEl.classList.remove('sinking');
+        cardPaint();
+      }, { once: true });
+    }
+  }
   cardPaint();
+  if (c.beat) cardJolt(c.beat);
   // The porthole may be switched off, and its clock with it. The card still moves.
   if (!vpTimer && !cardTimer) cardTimer = setInterval(() => { vpTick++; cardPaint(); }, 200);
 }
@@ -8177,12 +8354,12 @@ function cardPick(i) {
 }
 // The last card of an encounter: what happened, and one button. If a passage
 // was being made when the sail came up, it is taken up again.
-function cardResult(sh, title, body, look) {
+function cardResult(sh, title, body, look, extra) {
   const sc = sh ? shipScenes(sh) : null;
-  cardOpen({ kind: 'result', ship: sh ? sh.id : null, title: title, body: body,
+  cardOpen(Object.assign({ kind: 'result', ship: sh ? sh.id : null, title: title, body: body,
     scene: look ? look.scene : sc ? (sh.known ? sc.near : sc.far) : (cardNow ? cardNow.scene : 'surface'),
     flag: look ? look.flag : sh && sh.known ? sh.culture : null,
-    choices: [{ label: 'Carry on', primary: true, act: cardDone }] });
+    choices: [{ label: 'Carry on', primary: true, act: cardDone }] }, extra || {}));
 }
 function cardDone() {
   cardClose();
@@ -8251,6 +8428,7 @@ function standingSaid(culture) {
 // ---- SAIL HO ---------------------------------------------------------------
 function sailHoCard(sh) {
   const H = HULLS[sh.hull];
+  sh.carded = true;     // she has had her card; seeing her again is a log line (shipsTick)
   const d = hexDistance(sh, { q: state.q, r: state.r });
   const where = `${bearing(state.q, state.r, sh.q, sh.r)} of us, ${(d * 60 / 1000).toFixed(1)} km`;
   cardOpen({ kind: 'sail', ship: sh.id, scene: shipScenes(sh).far, flag: null, title: 'Sail ho',
@@ -8305,7 +8483,7 @@ function approachShip(id) {
 // stop — it is the next card.
 function chaseTick() {
   const T = state.travel, sh = shipById(T.chase);
-  if (!sh) return 'she is gone';
+  if (!sh) return T.madePort ? 'she has made her harbour at ' + T.madePort : 'she is gone';
   const d = hexDistance(sh, { q: state.q, r: state.r });
   if (d <= 2) { travelStop(null); coloursCard(sh); return ''; }
   if (d > 12) return 'she has run you out of sight';
@@ -8458,14 +8636,55 @@ function hullSaid(sh) {
   const f = (sh.hp == null ? st.hull : sh.hp) / st.hull;
   return f >= 0.99 ? 'Untouched.' : f > 0.66 ? 'Hit, and shrugging it off.' : f > 0.33 ? 'Hurt. She is listing.' : 'Down by the head and burning.';
 }
-function actionShow(sh, said, note) {
+// THE ROUND, ON THE CARD AND IN THE HAND. Sean: "When you repeatedly hit attack,
+// only the text changes. We need a more obvious and interesting return from the
+// program than that. It feels numb or broken at present." It was: every press
+// redrew the same card, same picture, with different sentences in it. Now a round
+// lands as an event —
+//   - a banner pops in saying what the shot did, and a second what came back;
+//   - her hull and ours are gauges that slide down from where they stood, the
+//     piece just lost flaring red before it goes;
+//   - the picture jolts when she is hit, the whole card when we are (`cardJolt`);
+//   - she settles out of the picture when she goes (`sinking`);
+//   - and the HUD and the phone itself feel every hit the boat takes, from any
+//     cause (`hullStruck`).
+// `beat` is what the round did: ours/hers are hull taken, From/To where it stood.
+function beatHtml(b) {
+  if (!b) return '';
+  let h = '<div class="beat">';
+  if (b.ours > 0) h += '<div class="beat-ours">Hit · ' + b.ours + ' into her</div>';
+  if (b.sunk) h += '<div class="beat-sunk">She is going down</div>';
+  if (b.hers > 0) h += '<div class="beat-hers">She answers · ' + b.hers + ' off us</div>';
+  return h + '</div>';
+}
+function gaugeHtml(label, from, to, words) {
+  const f = Math.max(0, Math.min(100, Math.round(from))), t = Math.max(0, Math.min(100, Math.round(to)));
+  return '<div class="gauge"><b>' + cardEsc(label) + '</b><div class="gb">'
+    + (f > t ? '<div class="gx" style="left:' + t + '%;width:' + (f - t) + '%"></div>' : '')
+    + '<div class="gf" style="--from:' + f + '%;--to:' + t + '%"></div></div>'
+    + '<span>' + cardEsc(words) + '</span></div>';
+}
+function cardJolt(b) {
+  const kick = (el, cls) => {
+    if (!el || !el.classList) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);   // restart, not stack
+  };
+  if (b.ours > 0 && !b.sunk) kick(document.getElementById('card-art'), 'struck');   // a sinking picture has its own way to go
+  if (b.hers > 0) kick(document.getElementById('card-box'), 'shaken');
+}
+function actionShow(sh, said, note, beat) {
   const st = shipStats(sh.culture, sh.hull), H = HULLS[sh.hull], cu = CULTURES[sh.culture];
   const fish = state.torpedoes || 0, arm = state.armament && WEAPONS[state.armament];
   const alongside = hexDistance(sh, { q: state.q, r: state.r }) <= 1;
-  const body = said.slice();
+  // What happened, then where both hulls stand, then the telling of it: the
+  // first two are what a glance between presses needs, so they sit under the picture.
+  const herNow = Math.max(0, sh.hp == null ? st.hull : sh.hp), usMax = activeSub().hull;
+  const body = [beatHtml(beat),
+    gaugeHtml('Her', (beat ? beat.herFrom : herNow) / st.hull * 100, herNow / st.hull * 100,
+      hullSaid(sh) + (st.guns > 0 ? '' : ' Unarmed.')),
+    gaugeHtml('Us', (beat ? beat.usFrom : state.hull) / usMax * 100, state.hull / usMax * 100,
+      `Hull ${Math.round(state.hull)}. ${fish} fish in the racks${arm ? ', and the harpoon gun' : ''}.`)].concat(said);
   if (note) body.push(cP(note, 'dim'));
-  body.push(cFact('Her', hullSaid(sh) + (st.guns > 0 ? '' : ' Unarmed.')));
-  body.push(cFact('Us', `Hull ${Math.round(state.hull)}. ${fish} fish in the racks${arm ? ', and the harpoon gun' : ''}.`));
   const choices = [];
   // ONE FIRE BUTTON, and which weapon it opens is `attackShip`'s to say: the fish
   // unless a Gun is aboard to serve the harpoon alongside. That choice is the
@@ -8476,7 +8695,7 @@ function actionShow(sh, said, note) {
   choices.push({ label: 'Dive out from under her', primary: !choices.length,
     sub: st.guns > 0 && (sh.chasing || sh.hostileTo) ? 'She gets one salvo as the hatch comes down' : 'Break off, and leave her the surface',
     act: () => actionRound(sh.id, 'dive') });
-  cardOpen({ kind: 'action', ship: sh.id, scene: shipScenes(sh).near, flag: sh.culture,
+  cardOpen({ kind: 'action', ship: sh.id, scene: shipScenes(sh).near, flag: sh.culture, beat: beat || null,
     title: 'The action — ' + cu.short.replace(/^the /, '') + ' ' + H.name.replace(/^an? /, ''), body: body, choices: choices });
 }
 // Which hull `attackShip` fires on. The button asks for the nearest in reach;
@@ -8487,6 +8706,9 @@ function actionRound(id, what) {
   if (!sh) return cardDone();
   const mark = logHistory[logHistory.length - 1];
   const st = shipStats(sh.culture, sh.hull);
+  const herFrom = Math.max(0, sh.hp == null ? st.hull : sh.hp), usFrom = state.hull;
+  const beatNow = () => ({ herFrom, usFrom, ours: herFrom - (sh.hp == null ? st.hull : sh.hp),
+    hers: Math.max(0, usFrom - state.hull), sunk: !!sh.gone });
   if (what === 'dive') {
     if (st.guns > 0 && (sh.chasing || sh.hostileTo)) {
       log('She gets one in as the hatch comes down.', 'danger', 'SAIL');
@@ -8499,15 +8721,17 @@ function actionRound(id, what) {
     if (!diveBlocked(1)) changeDepth(activeSub().diveStepFast);
     else log('No water here to dive in. You run for it on the surface, low in the swell, and she loses the thread.', '', 'SAIL');
     if (!state.alive) return cardClose();
-    return cardResult(sh, 'Broken off', cardSaidSince(mark));
+    const b = beatNow();
+    return cardResult(sh, 'Broken off', [beatHtml(b)].concat(cardSaidSince(mark)), null, { beat: b });
   }
   attackTarget = sh;
   attackShip();
   attackTarget = null;
   if (!state.alive) return cardClose();
   const said = cardSaidSince(mark);
-  if (sh.gone) return cardResult(sh, 'She is gone', said);
-  actionShow(sh, said, sh.fleeing ? 'She is running, and she is still in reach.' : null);
+  const b = beatNow();
+  if (sh.gone) return cardResult(sh, 'She is gone', [beatHtml(b)].concat(said), null, { beat: b, sinking: true });
+  actionShow(sh, said, sh.fleeing ? 'She is running, and she is still in reach.' : null, b);
 }
 
 function shipInReach() {
@@ -10012,9 +10236,15 @@ function stormTick() {
   if (!gameStarted || !state.alive || state.foot) return;
   if (state.currentDepth !== 0 || !rainHere()) return;
   const before = state.hull;
-  state.hull = Math.max(1, state.hull - STORM_HULL);
+  // IN WHOLE POINTS. Taking 0.22 straight off the hull left it reading 99.78, then
+  // 99.56000000000002 — the HUD prints the number as it is, and Sean: "the hull
+  // reading goes out at least ten decimal points." The same 0.22 a turn, paid as a
+  // whole point on the turns where the running total crosses one; `moves` keeps the
+  // count, so it needs no new field and no dice.
+  const m = state.moves || 0;
+  if (Math.floor(m * STORM_HULL) > Math.floor((m - 1) * STORM_HULL)) state.hull = Math.max(1, state.hull - 1);
   // Said once per storm, when it has actually taken something worth naming.
-  if (Math.floor(before) !== Math.floor(state.hull) && Math.floor(state.hull) % 5 === 0) {
+  if (before !== state.hull && state.hull % 5 === 0) {
     log('She lies over and comes back, and lies over again. The sea is working her seams while you sit in it.', 'warn', 'WEATHER');
   }
 }
@@ -10078,7 +10308,9 @@ function waterTick() {
         w += STILL_MAKE * 2.2;
       } else {
         w += STILL_MAKE;
-        state.air = Math.max(0, state.air - STILL_AIR);
+        // Whole breaths, for the reason the storm pays whole points: 0.5 a turn
+        // read as 349.5 on the gauge. One every other turn is the same 0.5.
+        if (Math.floor((state.moves || 0) * STILL_AIR) > Math.floor(((state.moves || 0) - 1) * STILL_AIR)) state.air = Math.max(0, state.air - 1);
         noiseMade(state.q, state.r, STILL_NOISE);
       }
     }
@@ -12716,7 +12948,18 @@ function shipsTick() {
         if (!moved) { sh.arrived = !hunt; break; }
       }
     }
-    if (sh.arrived) sh.gone = true;
+    if (sh.arrived) {
+      sh.gone = true;
+      // A SAIL YOU WERE WATCHING DOES NOT JUST GO OUT. Making her harbour is how a
+      // hull leaves the world, and she used to wink off the chart mid-chase with
+      // "she is gone". The chase says where she went; a sail you had already been
+      // shown says so in one line (not a SAIL line: that would halt a course).
+      const port = sh.toName || 'her harbour';
+      if (state.travel && state.travel.chase === sh.id) state.travel.madePort = port;
+      else if (sh.seen && (sh.carded || sh.known) && state.currentDepth === 0 && !hunt) {
+        log(`The ${HULLS[sh.hull].name.replace(/^an? /, '')} makes her harbour at ${port}, and is lost among the moorings.`, '', 'PORT');
+      }
+    }
     // AND WHEN SHE CATCHES YOU. Every other gun action in the game is something
     // the player opens; a hull that ran you down and then did nothing would be a
     // threat with the safety on. Three turns between rounds — enough to dive, or
@@ -12777,6 +13020,17 @@ function shipsTick() {
       // SAIL HO. The bearing and the range, because those are the two things a
       // decision needs — and no name, because a sighting does not name her.
       const km = (d * 60 / 1000).toFixed(1);
+      // THE SAME SAIL TWICE IS NOT NEWS. Out of sight past nine hexes she is
+      // forgotten (`seen` drops), so a hull that slid under the horizon and back
+      // drew a second SAIL HO card as if she were a stranger — Sean: "When I went
+      // again to the ne, the same hex I'd been in, I got the same boat alert."
+      // Once her card has been put to the captain, a sighting is one line, and
+      // the Close button is how to go after her.
+      if (sh.carded) {
+        mateSays(`Sail ho${mateAddress()} — the same ${H.name.replace(/^an? /, '')}, ${bearing(state.q, state.r, sh.q, sh.r)} of us, ${km} km.`,
+                 `The same sail, ${bearing(state.q, state.r, sh.q, sh.r)} of you.`, '', 'SAIL');
+        continue;
+      }
       mateSays(`Sail ho${mateAddress()} — ${bearing(state.q, state.r, sh.q, sh.r)} of us, ${km} km. ${H.flavor}`,
                `Sail, ${bearing(state.q, state.r, sh.q, sh.r)} of you. ${H.flavor}`,
                '', 'SAIL');
@@ -21425,6 +21679,48 @@ function eyeStep(goal) {
   return best;
 }
 
+// CLOSING ON A SAIL STEERS ROUND THE LAND. A chase used `eyeStep`, which only
+// ever takes a hex strictly nearer the mark — so with the pier or a headland
+// between the boat and the sail there was no such hex, and the chase ended on
+// its first step: "the way ahead is not open." Sean, one hex off the pier: "It
+// took me one hex southwest and stopped." She is in sight, and so is the water
+// between; a lookout can see which way round the land is. So a chase takes the
+// first step of the shortest way over open surface water to her, searched no
+// further out than the chase itself could run (`d > 12` already ends it). Only
+// her own track is charted, exactly as before; a heading tapped on the chart
+// still steers strictly by eye.
+function chaseStep(goal) {
+  if (state.currentDepth > 0) return null;
+  const start = { q: state.q, r: state.r };
+  const reach = Math.min(16, hexDistance(start, goal) + 6);
+  const open = (q, r) => {
+    if (hexDistance(start, { q, r }) > reach) return false;
+    const t = tileAt(q, r);
+    return !!t && !t.wall && hexAcceptsDepth(t, 0);
+  };
+  const came = new Map([[start.q + ',' + start.r, null]]);
+  let frontier = [start], hit = null;
+  while (frontier.length && !hit) {
+    const next = [];
+    for (const cur of frontier) {
+      for (const n of hexNeighbors(cur.q, cur.r)) {
+        const k = n.q + ',' + n.r;
+        if (came.has(k) || !open(n.q, n.r)) continue;
+        came.set(k, cur);
+        // Alongside her is as good as on her: she is a hull, not a hex to sail into.
+        if (hexDistance(n, goal) <= 1) { hit = n; break; }
+        next.push(n);
+      }
+      if (hit) break;
+    }
+    frontier = next;
+  }
+  if (!hit) return eyeStep(goal);
+  let step = hit;
+  for (let p = came.get(hit.q + ',' + hit.r); p && !(p.q === start.q && p.r === start.r); p = came.get(p.q + ',' + p.r)) step = p;
+  return step;
+}
+
 // "HALT IF SOMETHING NEW IS DETECTED" — Sean's words when he asked for the helm,
 // and until now it halted for danger only: a hunter close, a weapon in the
 // water, the hull, the air. A sail on the horizon, a harbour, the sounder
@@ -21458,7 +21754,7 @@ function travelStep() {
     if (over) return travelStop(over);
   }
   const eye = !!state.travel.eye;
-  const nextHex = eye ? eyeStep(state.travel[0]) : state.travel[0];
+  const nextHex = state.travel.chase ? chaseStep(state.travel[0]) : eye ? eyeStep(state.travel[0]) : state.travel[0];
   if (!nextHex) return travelStop(state.currentDepth > 0 ? 'she cannot steer by eye under water' : 'the way ahead is not open');
   const t = getTile(nextHex.q, nextHex.r);
   if (!t || t.wall || !hexAcceptsDepth(t, state.currentDepth)) return travelStop('the way ahead has closed');
@@ -22543,6 +22839,29 @@ function syncDiveControls() {
   }
 }
 
+// EVERY HIT IS FELT. The hull number used to tick down in silence, in the corner,
+// whatever took it — a shell, a rock, the pressure. When it drops, the reading
+// flares (CSS `.stat.struck`) and a phone gives a short buzz, a longer one for a
+// heavy blow. Only on the way down, once per drop, never on a new boat or a load.
+// The buzz has its own switch in Options; it is silent, but it is not nothing.
+let buzzOn = true;
+try { buzzOn = localStorage.getItem('fathom-buzz') !== 'off'; } catch (e) {}
+function buzz(pattern) {
+  if (!buzzOn) return;
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+}
+let hullShown = null;
+function hullStruck() {
+  const h = Math.round(state.hull);
+  if (hullShown != null && h < hullShown && state.alive && gameStarted) {
+    const v = document.getElementById('hull-val');
+    const cell = v && v.parentNode;
+    if (cell && cell.classList) { cell.classList.remove('struck'); void cell.offsetWidth; cell.classList.add('struck'); }
+    buzz(hullShown - h >= 10 ? [70, 50, 110] : 45);
+  }
+  hullShown = h;
+}
+
 function updateHUD() {
   // A harbour or a sail appears and disappears as the boat moves, so the buttons
   // that offer them have to be re-asked every time anything changes.
@@ -22557,9 +22876,10 @@ function updateHUD() {
   syncSailBtn();
   const sub = activeSub();
   syncDiveControls();
-  document.getElementById('air-val').textContent = state.air;
+  document.getElementById('air-val').textContent = Math.round(state.air);
   document.getElementById('air-bar').style.width = (state.air / sub.air * 100) + '%';
-  document.getElementById('hull-val').textContent = state.hull;
+  document.getElementById('hull-val').textContent = Math.round(state.hull);
+  hullStruck();
   document.getElementById('hull-bar').style.width = (state.hull / sub.hull * 100) + '%';
   // Depth reads out ONCE, between the arrows that change it, and carries its own
   // safe/crush band. O3's finding that "safe and crush depth were written down
@@ -23172,7 +23492,11 @@ function resumeGame(save) {
   activeSubKey = SUBS[save.subKey] ? save.subKey : 'erebus';
   const sub = activeSub();
   state.q = save.q; state.r = save.r;
-  state.air = save.air; state.hull = save.hull;
+  // Whole numbers on the gauges. A save from before 2026-12-01 can hold a storm-worn
+  // 87.36000000000001 (see stormTick); it comes back as the nearest whole point, and
+  // never as zero while there was anything left.
+  const whole = v => (typeof v === 'number' && v > 0) ? Math.max(1, Math.round(v)) : v;
+  state.air = whole(save.air); state.hull = whole(save.hull);
   state.currentDepth = save.depth; state.maxDepth = save.maxDepth || 0;
   state.moves = save.moves || 0; state.poisFound = arr(save.poisFound);
   state.alive = true;
