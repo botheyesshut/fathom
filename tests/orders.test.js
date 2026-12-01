@@ -61,7 +61,7 @@ var __X = {
   reset(){
     state.ordersSaid = []; state.ordersAt = null; state.moves = 0;
     state.berth = null; state.ticket = 0; state.cargo = 0; state.base = null;
-    state.foot = null; state.creatures = []; state.currentDepth = 0;
+    state.foot = null; state.creatures = []; state.ships = []; state.currentDepth = 0;
     state.armament = STARTING_ARMAMENT;
     state.crew = startingCrew();
     for (const m of state.crew) { m.conditions = []; m.wounded = false; }
@@ -163,6 +163,10 @@ const scenarios = {
                       }
                     } },
   hurt:     () => { X.state.crew[0].conditions = ['bruised']; X.state.crew[0].wounded = true; },
+  // A16: the first sail in sight on the surface, which is when a captain first needs
+  // to hear that a submarine fights from under the water.
+  below:    () => { X.state.currentDepth = 0; X.state.ships = [{ id: 'o1', hull: 'merchant', culture: 'mariners',
+                    q: X.state.q + 5, r: X.state.r, toQ: X.state.q + 40, toR: X.state.r, seen: true, gone: false }]; },
   // `floor` needs a real sinkhole on the chart, so it is driven against the
   // world below rather than by faking a flag.
   floor:    null,

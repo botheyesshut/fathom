@@ -8,6 +8,52 @@ BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
 
+## 2026-12-01 (day, Opus, later) — ships can be fought from under the water, and each answers as she is built (v39, D14)
+
+Sean said yes to A16: *"Yeah, do everything. Make sure that boats have a way to
+fight back that matches their presumable capabilities."* The ledger entry FROM
+BELOW in `FATHOM_NEXT.md` has the measurements and my calls.
+
+**Changed**
+- From 60 to 120 m down, a ship within three hexes that the Ear can hear can be
+  torpedoed.
+  - The ways in: the Attack button; FIRE; "Attack from below" on her colours
+    card or after diving out of a gun action; "Take her from below" when she is
+    coming about.
+  - Her card shows her class by her screws, and nobody's colours unless you read
+    them on the surface first.
+- Each hull answers as she is built:
+  - a courier runs and is gone;
+  - a merchant cannot touch you, runs slowly and radios for help;
+  - a warship cannot touch you either, but zigzags away fast;
+  - a destroyer hunts you with depth charges, pass after pass, until you go
+    below 180 m or she loses you (rig for silent).
+- The first fish always hits. After that she zigzags and may dodge.
+- A ship sunk from below takes her whole hold to the bottom, and Follow her down
+  is right there.
+- The tutorial: a new Standing Order, "Fighting a ship". At the first sail you
+  see, it tells you to take torpedoes aboard as soon as you can, and why you
+  would still fight on the surface sometimes.
+
+**Broke** — nothing.
+- Battery green. `encounter.test` §12 adds 37 checks, and they fail on v38.
+- Dead functions 0.
+- `browse.js` plants a ship and fights it from below at phone and landscape,
+  with every button on screen and 0 console errors.
+- Seen in the real page at 869x285 and 375x812.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Buy torpedoes, dive to 60 m near a merchant, tap ATTACK | open sea | her card; she runs and calls for help; she can't hurt you |
+| 2 | Try the same on a destroyer | Con-Fed water | she comes over you with charges; Go deep gets you out |
+| 3 | Sink one from below, then Follow her down | anywhere | her whole hold is on the wreck |
+
+**Questions for Sean** — none new.
+
+---
+
 ## 2026-12-01 (day, Opus, from Sean's phone) — the chase, the orders, the round, the gauges, landscape (v37); sunk ships are wrecks (v38)
 
 Not a night: a day session on Sean's playtest. The ledger entry SEAN'S PHONE,

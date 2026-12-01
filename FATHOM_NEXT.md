@@ -736,6 +736,57 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
   - Knobs: `SUNK_KEEPS = 0` (all of her hold comes off, as before, and the wreck
     is a wreck's ordinary loot). Delete the `Follow her down` choice.
 
+- **D14. Fighting a ship from under the water, and each hull answers as she is
+  built** (A16). SEAN, 2026-12-01: *"Yeah, do everything. Make sure that boats
+  have a way to fight back that matches their presumable capabilities. (A
+  merchant vessel would be far less capable than a destroyer-class ship,
+  right?)"*
+  - **BUILT 2026-12-01 (Opus, day session, v39).** `encounter.test` §12 (37
+    checks) fails on v38 and passes on v39. `browse.js` now plants a merchant
+    two hexes off, with the boat at 60 m, and presses Attack, Fire and Let her
+    go at every width. The ledger entry FROM BELOW has the measurements and my
+    calls.
+  - The window: 60 to 120 m down (`TORP_AIM`), within three hexes, and only if
+    the boat can hear her (`passiveContactR(0, …)`). Rigged silent, she must be
+    within two hexes; under a hard layer the boat may not hear her at all. Only
+    a fish reaches; the harpoon stays on the surface.
+  - The ways in:
+    - the Attack button under water;
+    - FIRE, when there is nothing in the water to shoot;
+    - on the surface, **Attack from below** on her colours card;
+    - **Take her from below** on the coming-about card (she closes to three
+      hexes, then the boat dives);
+    - **Attack from below** after diving out of a gun action.
+    - The Ear says once when a hull comes within reach.
+  - The card shows her class by her screws. It shows her colours only if they
+    were read on the surface. It also says what she can do, with banners and
+    gauges as on the surface.
+    - Choices: Fire / Close on her (out of reach, still heard) / Go deep (when
+      she is hunting) / Let her go (or Break off).
+    - Every round is a fish and a real turn of the sea.
+  - The first fish always hits. After that she zigzags and may comb the track:
+    courier 50%, destroyer 35%, warship 30%, merchant 15% (`FROM_BELOW`).
+  - Her answer, by hull:
+    - **courier:** runs at 1.6 hexes a turn and is out of reach a turn later.
+    - **merchant:** her gun cannot point down. She runs at about half a hex a
+      turn and her wireless calls for help.
+    - **warship:** none of her guns point down either. She runs at about a hex
+      a turn, zigzags, and calls for help.
+    - **destroyer:** hunts the boat (`sh.asw`). She runs over it every other
+      turn while she has a fix, with the D8 charges at the boat's depth. Silent,
+      she hears the boat only from right over it, half the time. She gives up
+      after `ASW_LOSE` (4) turns with no fix, or after one pass on a boat below
+      180 m.
+    - A call for help brings every hull with racks of **her own people** within
+      `ASW_CALL` (10) hexes.
+  - A ship sunk from below sends her **whole** hold to the bottom (the D13
+    wreck) and nothing comes aboard. Follow her down works from anywhere within
+    three hexes under water.
+  - The price on her flag is the surface's: one shared `firedOnFlag`.
+  - The Standing Order `below`, "Fighting a ship", fires the first time a sail
+    is in sight on the surface. It says to take torpedoes aboard as soon as
+    possible, gives the two depths, and lists the reasons to fight up top.
+
 ### ASK — his calls; a `SEAN:` line under any of these moves it up
 
 **Answered 2026-11-21** (his words are under DECIDED, above D5). Moved to
@@ -818,7 +869,103 @@ A2 and A3.
     gunboat with a thin skin. Get torpedoes aboard: from sixty metres down they
     reach three hexes, and her guns cannot answer. Fight up here only when the
     prize is worth taking whole."*
-  - Waiting on a yes, or changes.
+  - SEAN (2026-12-01): *"Yeah, do everything. Make sure that boats have a way to
+    fight back that matches their presumable capabilities. (A merchant vessel
+    would be far less capable than a destroyer-class ship, right?)"*
+  - **→ D14, BUILT the same day (v39).**
+
+---
+
+## FROM BELOW, 2026-12-01 — a fish from under her, and each hull answers as she is built (v39, D14)
+
+Sean, to A16: *"Yeah, do everything. Make sure that boats have a way to fight
+back that matches their presumable capabilities. (A merchant vessel would be far
+less capable than a destroyer-class ship, right?)"*
+
+Yes. And on the surface it already was: a merchant's one gun hits for 2–3, a
+Con-Fed warship's for 6–10, and the Mariners carry no guns at all (`HULLS` ×
+`FLEETS`). What was missing was the sea under her, where every ship hit equally
+hard: none of them could hit at all, because nothing could be fought there. Now
+each hull does under the water what she is built to do (`FROM_BELOW`, the code
+block of that name):
+
+| hull | what she can do about a boat under her |
+|---|---|
+| courier | Nothing, except leave. 1.6 hexes a turn: out of reach a turn after the first fish. Combs half the fish laid at her after that. |
+| merchant | Her gun cannot point down. She runs at about half a hex a turn (the boat makes one), zigzags (combs 15%), and calls for help. |
+| warship | Guns for ships, none pointing down. She runs at about a hex a turn, zigzags (30%), calls for help, and carries the plate of four to seven fish. |
+| destroyer | Racks along her stern. She turns onto the fish's track and runs over the boat every other turn while she has a fix, with D8's charges at the boat's depth. Combs 35%. |
+
+A call for help brings every hull with racks of her own people within 10 hexes
+to where she was hit. Once one hears the boat, she hunts it too.
+
+**Measured** (`scen_below`: 200 fights each, from 60 m, against a hull two hexes
+off who has not heard the boat, firing until she sinks, the fish run out, or she
+is out of reach):
+
+| hull, people | her plate | sunk with 3 fish | with 6 | boat's hull lost (6 fish), 60 m / 120 m |
+|---|---|---|---|---|
+| merchant, Mariners | 38 | 81% | 96% | 0 |
+| merchant, Con-Fed | 32 | 82% | 99% | 0 |
+| merchant, Long Line | 59 | 0% | 54% | 0 |
+| courier (any) | 11–20 | 47–100% | the same | 0 |
+| warship (any) | 54–101 | 0%, out of reach after 2–3 fish | 0% | 0 |
+| destroyer, Con-Fed | 42, racks 6 | 33% | 95% | 24 / 14 |
+| destroyer, Long Line | 78, racks 2 | 0% | 33% | 16 / 10 |
+
+The loop above stops at "out of reach". In play the card offers **Close on her**,
+and a merchant cannot outrun the boat: half a hex a turn against one. A warship
+nearly can, and a courier can.
+
+**My calls, each with its knob:**
+
+- **The window is 60 to 120 m** (`TORP_AIM = 120`). That is shallower than a
+  destroyer's 180 m charges reach, so there is no depth to fire from where she
+  cannot answer. After firing, getting out of her reach means going deep.
+  `TORP_AIM = 0` closes the window and switches the whole attack off.
+- **The first fish always hits;** after that she may comb the track
+  (`FROM_BELOW[hull].dodge`; 0 everywhere and every fish hits).
+- **A round is a fish and a real turn of the sea,** unlike the surface action,
+  where the world waits between presses. Down here, her running or coming round
+  IS her answer, and it is the same `shipsTick` that sails her the rest of the
+  time. So closing the card mid-hunt does not end the hunt.
+- **The destroyer's hunt** (`aswStart` / `aswListen` / `aswPass`):
+  - a pass every other turn, from right over the boat, on a fix she has that
+    turn;
+  - rigged silent, she hears the boat only from right over it, half the time;
+  - she gives up after `ASW_LOSE = 4` turns with no fix, or after one pass on a
+    boat below `DC_REACH`;
+  - surfacing ends it, and the surface rules have her again.
+  - D8's single pass on a dive away from a hunter is unchanged: Sean's "one pass
+    overhead" stands where he said it. This hunt is for a boat that fired on
+    her.
+- **The call for help** goes to her own people only, within `ASW_CALL = 10`
+  hexes (0 switches it off).
+- **A hull fired on from below runs from the boat while the boat is down.** One
+  with guns may come about on you if you surface near her: a torpedoed warship
+  is a reason to stay down.
+- **You may fire at screws you have not identified.** Her people pay you back
+  either way, and the standing line names them afterwards. The card says
+  *"Nobody reads a flag from down here."* That makes reading her colours first
+  one more reason to come up.
+- **Close on her** is one hex per press: a real step at the boat's depth.
+- **The Standing Order** fires on the first sail in sight on the surface,
+  because "as soon as they can" means before the first fight, not during it.
+  Delete `below` from `BRIEFS` to drop it. Its two depths are written out in the
+  prose, because the constants are declared later in the file than `BRIEFS`. §12
+  holds the words to `TORP_AIM` and `DC_REACH`.
+
+**The reasons to fight up top, as built:** the harpoon is free and fires only
+there; a ship sunk from the surface gives up half her hold at once (D13), and
+one sunk from below gives up none until you dive for it; hailing, trading and
+her colours are surface things; and shallow water.
+
+**Not done:**
+- The card shows the ship's surface picture. There is no art of her keel from
+  below.
+- The surface action still does not advance the sea between presses.
+- Ships are not saved (they are weather), so a hunt in progress is forgotten on
+  reload.
 
 ---
 

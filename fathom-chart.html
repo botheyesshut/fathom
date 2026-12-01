@@ -703,6 +703,7 @@
     animation: beatIn 0.42s cubic-bezier(.2, 1.5, .4, 1) both;
   }
   #card-body .beat-ours { color: var(--lantern); border-color: var(--lantern); background: rgba(244, 184, 96, 0.09); }
+  #card-body .beat-miss { color: #a9bccb; border-color: #a9bccb; background: rgba(169, 188, 203, 0.08); }
   #card-body .beat-sunk { color: #f4d9a0; border-color: #f4d9a0; background: rgba(244, 217, 160, 0.10); animation-delay: 0.3s !important; }
   #card-body .beat-hers { color: #ff9a80; border-color: #e8806a; background: rgba(232, 128, 106, 0.12); animation-delay: 0.38s !important; }
   @keyframes beatIn {
@@ -1810,7 +1811,7 @@
     <button class="btn" id="btn-auto" title="Retrace the way you came, a hex a second - to the surface, to the last air you breathed, or to your station. Tap again to change the mark, or to take the helm back. Anything in the water stops it.">AUTO</button>
     <button class="btn primary" id="btn-dock" title="Tie up alongside and go ashore. Small ports trade in what a boat needs and buy what a boat finds - and the chart remembers where they were" style="display:none">Dock</button>
     <button class="btn primary" id="btn-sail" title="Close on the sail you have sighted to read her colours, then hail her for news. Holding your course lets her go - unless somebody out here is already hunting you" style="display:none">Close</button>
-    <button class="btn" id="btn-attack" title="Open fire on her. Her people will not forget it, and a submarine in a surface gun action is in the wrong place - but a merchant's hold has to come from somewhere" style="display:none">Attack</button>
+    <button class="btn" id="btn-attack" title="Open fire on her. On the surface it is a gun action, and a submarine is in the wrong place for one; from 60 to 120 m down it is a torpedo, and only a destroyer can answer. Her people will not forget it either way" style="display:none">Attack</button>
     <button class="btn" id="btn-strike" style="display:none" title="Take it now instead of driving it. Pick the tool the fish calls for — a net for a shoal, a bait for a feeder, the gun for something with a bill on it. Right tool and it is yours for a smaller share; wrong tool and it is gone.">Strike</button>
     <button class="btn" id="btn-still" style="display:none" title="Her own still. Makes fresh water out of the sea — and it is a hot, thumping thing in a steel hull, so the deep hears every turn it runs. Free and silent in rain.">Still</button>
     <button class="btn" id="btn-hunt" style="display:none" title="Put hands in the water, lay them where it will run, then drive it. Sunlit water only. It flees the boat and any hand it has noticed, and never sees the rest.">Hunt</button>
@@ -6996,7 +6997,7 @@ function portRows() {
     // of a ladder a captain is climbing — it is the first thing the Armourer
     // has to say to them. Name what the harpoon CANNOT do, because that is the
     // whole reason to want a torpedo: reach, and a hull.
-    rows.push({ name: 'Torpedoes ×3', desc: 'Reaches three hexes, and the only thing aboard that will open another boat. Relic-work. · 2 relics',
+    rows.push({ name: 'Torpedoes ×3', desc: 'Reaches three hexes, and from 60 to 120 m down no ship\'s gun can answer it. The only thing aboard that will open another boat. Relic-work. · 2 relics',
       ok: canPay(0, 2), why: shortfall(0, 2), act: 'torps' });
   }
   // D7, A RELIC IS ALWAYS WORTH A CRATE: the floor under every harbour. One
@@ -7375,6 +7376,22 @@ const BRIEFS = [
       <p>Right tool: it is yours, though a struck fish is a damaged fish and you
       land less of it. Wrong tool: it is gone — but the boat writes down what it is
       not, and you will never be wrong about that one again.</p>` },
+
+  // A16. Sean: "We should put in the tutorial that captains should try to get
+  // underwater weaponry as soon as they can". The first sail in sight on the
+  // surface is the first time a captain needs to know it. The two depths are
+  // TORP_AIM and DC_REACH, declared further down the file than this table can
+  // reach at load; encounter.test section 12 holds these words to them.
+  { id: 'below', title: 'Fighting a ship',
+    when: () => !state.foot && state.currentDepth <= 0 && (state.ships || []).some(sh => !sh.gone && sh.seen),
+    body: `<p>A submarine on the surface is a small gunboat with a thin skin. Fight a ship up
+      here and every gun she has can answer.</p>
+      <p><b>Take torpedoes aboard as soon as you can</b> — the Armourer sells them for
+      relic-work. From <b>60 to 120 m</b> down a fish reaches three hexes, and no ship's gun can
+      reach you there. Only a destroyer can answer: her charges go down to 180 m.</p>
+      <p>Up here still pays, sometimes. The harpoon costs nothing to fire. A ship sunk from the
+      surface gives up half her hold at once; one sunk from below takes all of it to the bottom.
+      And only up here can you read her colours.</p>` },
 
   { id: 'teeth', title: 'The harpoon gun',
     when: () => !!state.armament && !state.foot && (state.creatures || []).some(c =>
@@ -8522,6 +8539,9 @@ function coloursCard(sh) {
     const told = (state.hailed || []).indexOf(sh.id) >= 0;
     if (!told) choices.push({ label: 'Hail her', sub: 'News, and a little goodwill. One hull, one hail', primary: true, act: () => hailCard(sh.id) });
     if (armed && !alliedWith(sh.culture)) choices.push({ label: 'Attack her', sub: attackCostSaid(sh), act: () => actionCard(sh.id, 'yours') });
+    // A16: the other way to do it, offered only with a fish to lay and water to dive in.
+    if ((state.torpedoes || 0) > 0 && !alliedWith(sh.culture) && !diveBlocked(1))
+      choices.push({ label: 'Attack from below', sub: 'Her guns cannot answer there, and all of her hold goes down with her', act: () => belowFromSurface(sh.id, 0) });
     choices.push({ label: 'Leave her be', primary: told, act: cardDone });
   }
   cardOpen({ kind: 'colours', ship: sh.id, scene: shipScenes(sh).near, flag: sh.culture,
@@ -8569,6 +8589,7 @@ function comeAbout(sh, why) {
   body.push(oddsSaid(sh, close));
   const choices = [];
   if (armed) choices.push({ label: 'Stand and fight', sub: 'Hold the surface and let her come into reach of the tubes', act: () => actionCard(sh.id, 'stand') });
+  if ((state.torpedoes || 0) > 0 && !diveBlocked(1)) choices.push({ label: 'Take her from below', sub: 'Let her come within three hexes, then dive under her guns', act: () => belowFromSurface(sh.id, WEAPONS.torpedo.range) });
   choices.push({ label: 'Break away', sub: 'One more chance to lose her, and a thinner one', primary: !armed, act: () => breakAway(sh.id) });
   cardOpen({ kind: 'about', ship: sh.id, scene: close ? sc.near : sc.far, flag: close ? sh.culture : null,
     title: 'She is coming about', body: body, choices: choices });
@@ -8652,6 +8673,7 @@ function hullSaid(sh) {
 function beatHtml(b) {
   if (!b) return '';
   let h = '<div class="beat">';
+  if (b.miss) h += '<div class="beat-miss">Missed · she combed the track</div>';
   if (b.ours > 0) h += '<div class="beat-ours">Hit · ' + b.ours + ' into her</div>';
   if (b.sunk) h += '<div class="beat-sunk">She is going down</div>';
   if (b.hers > 0) h += '<div class="beat-hers">She answers · ' + b.hers + ' off us</div>';
@@ -8722,7 +8744,12 @@ function actionRound(id, what) {
     else log('No water here to dive in. You run for it on the surface, low in the swell, and she loses the thread.', '', 'SAIL');
     if (!state.alive) return cardClose();
     const b = beatNow();
-    return cardResult(sh, 'Broken off', [beatHtml(b)].concat(cardSaidSince(mark)), null, { beat: b });
+    const extra = { beat: b };
+    // ...AND FROM DOWN THERE THE FIGHT IS YOURS (A16), if there is a fish to lay.
+    if ((state.torpedoes || 0) > 0 && belowReaches(sh)) extra.choices = [
+      { label: 'Attack from below', sub: 'Her guns cannot reach you down here', primary: true, act: () => belowShow(sh, [], null) },
+      { label: 'Carry on', act: cardDone }];
+    return cardResult(sh, 'Broken off', [beatHtml(b)].concat(cardSaidSince(mark)), null, extra);
   }
   attackTarget = sh;
   attackShip();
@@ -8734,7 +8761,7 @@ function actionRound(id, what) {
     const extra = { beat: b, sinking: true };
     // AND YOU CAN GO AFTER HER (D13): when she left a wreck within a hex of the boat.
     const w = sh.wreck;
-    if (w && state.currentDepth === 0 && hexDistance(w, { q: state.q, r: state.r }) <= 1) {
+    if (followable(w)) {
       extra.choices = [
         { label: 'Follow her down', sub: `She settles in about ${w.d} m`, primary: true, act: () => followDown(w) },
         { label: 'Carry on', act: cardDone },
@@ -8760,18 +8787,33 @@ const FOLLOW_LINES = [
 ];
 const FOLLOW_MS = 700;
 let followRec = null, followTimer = 0, followIdx = 0;
+// Close enough to go after her: alongside on the surface, or anywhere inside the
+// tubes' reach from below (A16) — where the boat was when the fish went.
+function followable(w) {
+  if (!w || state.foot || !state.alive) return false;
+  const d = hexDistance(w, { q: state.q, r: state.r });
+  return d <= (state.currentDepth > 0 ? WEAPONS.torpedo.range : 1);
+}
 function followDown(w) {
   // Not cardDone: going down after her is the end of any voyage she interrupted.
   cardClose();
   if (state.passage) state.passage.resume = false;
   if (!state.alive || state.foot) return;
-  // Onto her hex first: she went down there, not here. (Already following, so the
-  // sounder keeps its news about what is under the keel to itself.)
+  // Onto her hex first: she went down there, not here — a hex at a time, at the
+  // depth the boat is already at. (Already following, so the sounder keeps its
+  // news about what is under the keel to itself.)
   followRec = w; followIdx = 0;
-  if (state.q !== w.q || state.r !== w.r) {
-    move(w.q, w.r);
-    if (state.q !== w.q || state.r !== w.r) { followRec = null; log('The water where she went down will not let the boat in.', 'warn', 'HELM'); return; }
+  for (let n = 0; n < 4 && (state.q !== w.q || state.r !== w.r); n++) {
+    const d0 = hexDistance(w, { q: state.q, r: state.r });
+    const nb = hexNeighbors(state.q, state.r).find(h => {
+      const t = tileAt(h.q, h.r);
+      return t && !t.wall && hexDistance(h, w) < d0 && hexAcceptsDepth(t, state.currentDepth);
+    });
+    if (!nb) break;
+    move(nb.q, nb.r);
+    if (!state.alive || state.foot) { followRec = null; return; }   // boarded her on the way in, or worse
   }
+  if (state.q !== w.q || state.r !== w.r) { followRec = null; log('The water where she went down will not let the boat in.', 'warn', 'HELM'); return; }
   followStep();
   if (followRec) followTimer = setInterval(followStep, FOLLOW_MS);
 }
@@ -8825,9 +8867,12 @@ function syncSailBtn() {
   }
   // YOU DO NOT FIRE ON A SAIL YOU HAVE NOT IDENTIFIED, and a boat with nothing
   // aboard to shoot has no business being offered the choice.
+  // AND UNDER WATER, A FISH (A16): a hull in reach of the tubes from below. No
+  // colours needed — from down here you fire at screws, and the card says so.
   if (a) {
     const armed = (state.torpedoes || 0) > 0 || !!(state.armament && WEAPONS[state.armament]);
-    a.style.display = (sh && sh.known && armed) ? '' : 'none';
+    const below = (state.torpedoes || 0) > 0 && !!shipBelowReach();
+    a.style.display = ((sh && sh.known && armed) || below) ? '' : 'none';
   }
 }
 
@@ -8847,6 +8892,11 @@ function closeOnShip() {
 // The Attack button, likewise: it opens the action rather than the first shot.
 // What firing on her flag costs is on the card before the trigger is.
 function attackFromButton() {
+  if (state.currentDepth > 0) {
+    const ov = shipBelowReach();
+    if (ov && (state.torpedoes || 0) > 0) belowCard(ov.id);
+    return;
+  }
   const sh = shipInReach();
   if (!sh || !sh.known) return;
   actionCard(sh.id, 'yours');
@@ -8954,38 +9004,7 @@ function attackShip() {
   const W = useTorp ? WEAPONS.torpedo : arm;
   if (useTorp) state.torpedoes--;
 
-  // THE PRICE, AND IT IS PAID WHETHER YOU HIT OR NOT — but ONCE per hull, not
-  // once per shell. The crime is opening fire on their flag; the rounds after
-  // that are the same crime continuing. Charging the full penalty every round
-  // took a three-round action to -105 and clamped it at hunted, which punished
-  // finishing what you started harder than starting it.
-  if (!sh.attacked) {
-    sh.attacked = true;
-    nudgeStanding(sh.culture, -35, 'you fired on their flag');
-    // UNDER A COMMISSION IT IS SERVICE. The people whose flag you fired on hate you
-    // exactly as much either way — that never gets cheaper — but the people who gave
-    // you the paper are glad, and that is the whole difference between a privateer
-    // and a pirate.
-    const com = state.commission;
-    if (com && com.against === sh.culture && atWar(com.forCulture, com.against)) {
-      com.prizes = (com.prizes || 0) + 1;
-      nudgeStanding(com.forCulture, 20, 'you took a prize under their commission');
-      log(`Under commission, and they will hear of it. That is ${com.prizes} prize${com.prizes === 1 ? '' : 's'} for ${CULTURES[com.forCulture].short}.`, 'good', 'COMMISSION');
-    }
-    // AND IF SHE WAS ALREADY FIGHTING SOMEBODY, you have just come in on the other
-    // side. This is Sean's "the player can choose to interject one way or another",
-    // and it wants no control of its own: firing on one of two hulls IS the choice,
-    // and the credit lands once, with the opening shot.
-    if (sh.duelWith) {
-      const ally = (state.ships || []).find(x => x.id === sh.duelWith && !x.gone);
-      if (ally) {
-        nudgeStanding(ally.culture, 18, 'you came in on their side of a gun action');
-        log(`${ucfirst(CULTURES[ally.culture].short)} saw whose side you came in on. That will be remembered, for as long as they remember anything.`, 'good', 'STANDING');
-      }
-    }
-  } else {
-    nudgeStanding(sh.culture, -3, 'you are still firing');
-  }
+  firedOnFlag(sh);
 
   const dmg = Math.max(1, Math.round(W.power * (0.75 + rand() * 0.5)));
   sh.hp = (sh.hp == null ? st2.hull : sh.hp) - dmg;
@@ -9030,6 +9049,340 @@ function attackShip() {
     log('Unarmed, and making off as fast as she has it in her. Every hull for a hundred miles will hear what you did.', 'warn', 'ACTION');
   }
   updateHUD(); render(); scheduleSave();
+}
+
+// THE PRICE, AND IT IS PAID WHETHER YOU HIT OR NOT — but ONCE per hull, not
+// once per shell. The crime is opening fire on their flag; the rounds after
+// that are the same crime continuing. Charging the full penalty every round
+// took a three-round action to -105 and clamped it at hunted, which punished
+// finishing what you started harder than starting it. One price whichever way
+// the shot went: from her beam with the harpoon, or from under her with a fish.
+function firedOnFlag(sh) {
+  if (!sh.attacked) {
+    sh.attacked = true;
+    nudgeStanding(sh.culture, -35, 'you fired on their flag');
+    // UNDER A COMMISSION IT IS SERVICE. The people whose flag you fired on hate you
+    // exactly as much either way — that never gets cheaper — but the people who gave
+    // you the paper are glad, and that is the whole difference between a privateer
+    // and a pirate.
+    const com = state.commission;
+    if (com && com.against === sh.culture && atWar(com.forCulture, com.against)) {
+      com.prizes = (com.prizes || 0) + 1;
+      nudgeStanding(com.forCulture, 20, 'you took a prize under their commission');
+      log(`Under commission, and they will hear of it. That is ${com.prizes} prize${com.prizes === 1 ? '' : 's'} for ${CULTURES[com.forCulture].short}.`, 'good', 'COMMISSION');
+    }
+    // AND IF SHE WAS ALREADY FIGHTING SOMEBODY, you have just come in on the other
+    // side. This is Sean's "the player can choose to interject one way or another",
+    // and it wants no control of its own: firing on one of two hulls IS the choice,
+    // and the credit lands once, with the opening shot.
+    if (sh.duelWith) {
+      const ally = (state.ships || []).find(x => x.id === sh.duelWith && !x.gone);
+      if (ally) {
+        nudgeStanding(ally.culture, 18, 'you came in on their side of a gun action');
+        log(`${ucfirst(CULTURES[ally.culture].short)} saw whose side you came in on. That will be remembered, for as long as they remember anything.`, 'good', 'STANDING');
+      }
+    }
+  } else {
+    nudgeStanding(sh.culture, -3, 'you are still firing');
+  }
+}
+
+// ---- FROM BELOW (A16) --------------------------------------------------------
+// Sean, 2026-12-01: "We fought on the surface (must i be on the surface at the
+// beginning? It's a terrible way for a submarine to fight. We should put in the
+// tutorial that captains should try to get underwater weaponry as soon as they
+// can -- and then we'll need to find reasons for them to still fight on the
+// surface sometimes)." And, to the proposal: "Yeah, do everything. Make sure that
+// boats have a way to fight back that matches their presumable capabilities. (A
+// merchant vessel would be far less capable than a destroyer-class ship, right?)"
+//
+// A FISH FROM UNDER HER. From the first step down to TORP_AIM, a hull on the
+// surface inside the tubes' reach (three hexes) that the boat can HEAR can be
+// torpedoed. Hearing is the whole of the aim down here — the Ear's own envelope
+// across the layer (`passiveContactR`), so a boat rigged silent has to be within
+// two hexes, and one under a hard layer may not hear her at all. The harpoon is a
+// gun on the bow and stays up top.
+//
+// EACH HULL ANSWERS WITH WHAT SHE IS BUILT FOR (`FROM_BELOW`):
+//   courier    nothing to shoot with and the legs of anything afloat: she runs,
+//              and a turn or two later she is out of reach.
+//   merchant   one gun, and it cannot point at the sea under her. She heels away
+//              as fast as a deep-laden hull can, which is not fast, zigzags, and
+//              her wireless calls for help.
+//   warship    guns for ships, none of which point down. Faster, harder to hit,
+//              thick enough to take five fish — and she calls for help too.
+//   destroyer  racks along her stern and an ear for exactly this. She turns onto
+//              the fish's track and hunts the boat: a run over the top of her every
+//              other turn while she holds a fix, with the D8 charges at the boat's
+//              depth (`dcReach`, `DC_PER`), until she loses the boat or the boat is
+//              below DC_REACH. Deep and silent are the answers, as they always were.
+// A call for help brings any hull with racks of her people within ASW_CALL.
+//
+// THE REASONS TO FIGHT UP TOP STAY TRUE, and the cards say them: the harpoon
+// costs nothing; a hull sunk from the surface gives up half her hold at once, and
+// one sunk from below takes ALL of it to the bottom (D13 — it is there for the
+// dive, and you are already on the way down); her colours, a hail and a trade
+// are surface things; and from below you are firing at screws. Whose they are,
+// you cannot tell unless you read her before you went down.
+const TORP_AIM = 120;   // metres: the deepest a fish can be laid up at a hull on the surface
+const ASW_CALL = 10;    // hexes a wireless call for help carries
+const ASW_LOSE = 4;     // turns without a fix before a hunting hull gives the boat up
+// `dodge` is her chance to comb a fish's track once she knows she is being shot
+// at. The first fish she never hears.
+const FROM_BELOW = {
+  courier:   { dodge: 0.50, screws: 'Light and racing. A courier, by the sound of her.',
+               can: 'Nothing, except leave. She is the fastest hull afloat.',
+               heels: 'She opens her throttles and goes away like a thrown stone.' },
+  merchant:  { dodge: 0.15, screws: 'One big slow shaft, labouring. A merchant, by the sound of her.',
+               can: 'Her gun cannot point at the sea under her. She can run, slowly, and call for help.',
+               heels: 'She heels away as fast as a deep-laden hull can, which is not fast, and starts to zigzag.' },
+  naval:     { dodge: 0.30, screws: 'Heavy and steady, more than one shaft. A warship, by the sound of her.',
+               can: 'Her guns are for ships, and none of them point down. She can run, zigzag, and call for help.',
+               heels: 'She swings away hard and starts to zigzag. Her guns are trained on empty sea.' },
+  destroyer: { dodge: 0.35, screws: 'High and fast, and listening. A destroyer, by the sound of her.',
+               can: 'Racks along her stern.',
+               heels: 'She heels round onto the fish\'s track and comes for you.' },
+};
+// What she can do about a boat under her: her class's answer until her colours
+// are read, and her own after.
+function belowCan(sh) {
+  const racks = sh.known ? shipStats(sh.culture, sh.hull).depthCharge : HULLS[sh.hull].depthCharge;
+  if (racks > 0) return `Racks along her stern. Her charges reach ${DC_REACH} m: below that they cannot touch you, and rigged silent they do half.`;
+  if (sh.known && sh.hull !== 'courier' && shipStats(sh.culture, sh.hull).guns <= 0) return 'No gun aboard at all. She can run, and call for help.';
+  return (FROM_BELOW[sh.hull] || FROM_BELOW.merchant).can;
+}
+// IN REACH OF THE TUBES, FROM DOWN HERE: the window, the range, and the Ear.
+function belowReaches(sh) {
+  if (!sh || sh.gone || state.foot || !state.alive) return false;
+  if (state.currentDepth < DEPTH_GRID || state.currentDepth > TORP_AIM) return false;
+  const d = hexDistance(sh, { q: state.q, r: state.r });
+  return d <= WEAPONS.torpedo.range && d <= passiveContactR(0, sh.q, sh.r);
+}
+function shipBelowReach() {
+  let best = null, bd = 99;
+  for (const sh of (state.ships || [])) {
+    if (!belowReaches(sh)) continue;
+    const d = hexDistance(sh, { q: state.q, r: state.r });
+    if (d < bd) { bd = d; best = sh; }
+  }
+  return best;
+}
+// The Attack button under water — and FIRE, with nothing else in the water to shoot.
+function belowCard(id) {
+  const sh = shipById(id);
+  if (!sh) return;
+  belowShow(sh, [], sh.below ? null : 'She has not heard you. The first fish is yours, and she will never hear it coming.');
+}
+// THE CARD: the round's banners and both hulls, what the Ear makes of her, and
+// what she can do about you. The fight itself is `belowRound`.
+function belowShow(sh, said, note, beat) {
+  const st = shipStats(sh.culture, sh.hull), H = HULLS[sh.hull], F = FROM_BELOW[sh.hull] || FROM_BELOW.merchant;
+  const fish = state.torpedoes || 0, d = hexDistance(sh, { q: state.q, r: state.r }), reach = belowReaches(sh);
+  const herNow = Math.max(0, sh.hp == null ? st.hull : sh.hp), usMax = activeSub().hull;
+  const body = [beatHtml(beat),
+    gaugeHtml('Her', (beat ? beat.herFrom : herNow) / st.hull * 100, herNow / st.hull * 100,
+      hullSaid(sh) + (sh.asw ? ' Hunting you.' : sh.zig ? ' Zigzagging.' : '')),
+    gaugeHtml('Us', (beat ? beat.usFrom : state.hull) / usMax * 100, state.hull / usMax * 100,
+      `Hull ${Math.round(state.hull)}. ${fish} fish in the racks. ${state.currentDepth} m down.`)].concat(said || []);
+  body.push(cFact('Her screws', F.screws),
+    cFact('Her colours', sh.known ? ucfirst(CULTURES[sh.culture].name) + '.' : 'Nobody reads a flag from down here.'),
+    cFact('Where', (d === 0 ? 'Right over you.' : `${ucfirst(bearing(state.q, state.r, sh.q, sh.r))}, ${(d * 60 / 1000).toFixed(1)} km.`)
+      + (reach ? ' In reach of the tubes.' : ' Out of reach of the tubes.')),
+    cFact('What she can do', belowCan(sh)));
+  if (note) body.push(cP(note, 'dim'));
+  const choices = [];
+  if (reach && fish > 0) choices.push({ label: 'Fire a torpedo', primary: true,
+    sub: sh.zig ? `${fish} left — she is zigzagging, and may comb it` : `${fish} left — about ${WEAPONS.torpedo.power} into her`,
+    act: () => belowRound(sh.id, 'fire') });
+  // OUT OF REACH BUT STILL HEARD, and in the window: a hex nearer, and listen again.
+  // A merchant makes half a hex a turn and the boat makes one; a warship nearly one.
+  if (!reach && !sh.asw && d > WEAPONS.torpedo.range && state.currentDepth >= DEPTH_GRID && state.currentDepth <= TORP_AIM
+      && d <= passiveContactR(0, sh.q, sh.r)) choices.push({ label: 'Close on her', primary: true,
+    sub: 'One hex nearer, under the water', act: () => belowRound(sh.id, 'close') });
+  if (sh.asw && state.currentDepth <= DC_REACH && !diveBlocked(1)) choices.push({ label: 'Go deep', primary: !choices.length,
+    sub: `Below ${DC_REACH} m her charges cannot follow`, act: () => belowRound(sh.id, 'deep') });
+  choices.push({ label: sh.asw ? 'Break off' : 'Let her go', primary: !choices.length,
+    sub: sh.asw ? 'She is still hunting you' : sh.below ? 'Her people will not forget it' : 'She never knew you were there',
+    act: cardDone });
+  const sc = shipScenes(sh);
+  cardOpen({ kind: 'below', ship: sh.id, scene: sh.known ? sc.near : sc.far, flag: sh.known ? sh.culture : null, beat: beat || null,
+    title: 'From below — ' + H.name.replace(/^an? /, ''), body: body, choices: choices });
+}
+// A ROUND IS A FISH AND A TURN OF THE SEA. Down here nothing waits for the card:
+// she runs, or she comes round onto the track, and that IS her answer — the same
+// `shipsTick` that sails her the rest of the time does it.
+function belowRound(id, what) {
+  const sh = shipById(id);
+  if (!sh) return cardDone();
+  const mark = logHistory[logHistory.length - 1];
+  const st = shipStats(sh.culture, sh.hull);
+  const herFrom = Math.max(0, sh.hp == null ? st.hull : sh.hp), usFrom = state.hull;
+  const beatNow = (miss) => ({ herFrom, usFrom, ours: Math.max(0, herFrom - (sh.hp == null ? st.hull : sh.hp)),
+    hers: Math.max(0, usFrom - state.hull), sunk: !!sh.gone, miss: !!miss });
+  if (what === 'deep') {
+    changeDepth(activeSub().diveStepFast);   // the real dive: the air, the turn, the sea going on above
+    if (!state.alive) return cardClose();
+    const b = beatNow(false);
+    if (!sh.gone && (belowReaches(sh) || (sh.asw && state.currentDepth <= DC_REACH))) return belowShow(sh, cardSaidSince(mark), null, b);
+    return cardResult(sh, 'Gone deep', [beatHtml(b)].concat(cardSaidSince(mark)), null, { beat: b });
+  }
+  if (what === 'close') {
+    // A real step, at the depth the boat is at: the air, the turn, and the sea.
+    const d0 = hexDistance(sh, { q: state.q, r: state.r });
+    const nb = hexNeighbors(state.q, state.r).find(h => {
+      const t = tileAt(h.q, h.r);
+      return t && !t.wall && hexDistance(h, sh) < d0 && hexAcceptsDepth(t, state.currentDepth);
+    });
+    if (nb) move(nb.q, nb.r);
+    else log('The water toward her is shut at this depth.', 'warn', 'HELM');
+    if (!state.alive || state.foot) return cardClose();
+    if (sh.gone || !shipById(sh.id)) return cardResult(sh, 'She is gone', cardSaidSince(mark));
+    return belowShow(sh, cardSaidSince(mark), belowReaches(sh) ? null : 'Still out of reach of the tubes.', beatNow(false));
+  }
+  state.moves++;
+  state.lastMoveTime = performance.now();
+  tickPingMemory();
+  applyMoveCosts(1);
+  const missed = torpedoFromBelow(sh);
+  if (state.alive && !sh.gone) { cardHold = true; seaTick(); cardHold = false; }
+  if (!state.alive) return cardClose();
+  updateHUD(); render(); scheduleSave();
+  const said = cardSaidSince(mark), b = beatNow(missed);
+  if (sh.gone) {
+    const extra = { beat: b, sinking: true }, w = sh.wreck;
+    if (followable(w)) extra.choices = [
+      { label: 'Follow her down', sub: `She settles in about ${w.d} m`, primary: true, act: () => followDown(w) },
+      { label: 'Carry on', act: cardDone }];
+    return cardResult(sh, 'She is gone', [beatHtml(b)].concat(said), null, extra);
+  }
+  belowShow(sh, said, belowReaches(sh) ? null : 'She has opened the range. She is out of reach of the tubes.', b);
+}
+// The fish. Returns true if she combed it.
+function torpedoFromBelow(sh) {
+  const cu = CULTURES[sh.culture], H = HULLS[sh.hull], st = shipStats(sh.culture, sh.hull);
+  const F = FROM_BELOW[sh.hull] || FROM_BELOW.merchant, first = !sh.below, at = state.currentDepth;
+  state.torpedoes = Math.max(0, (state.torpedoes || 0) - 1);
+  firedOnFlag(sh);
+  noiseMade(state.q, state.r, WEAPONS.torpedo.loud);   // the fish is loud, and so is what it does
+  // SHE NEVER HEARS THE FIRST ONE. After that she is zigzagging, and a hull that
+  // can turn may comb the track: a courier often, a deep-laden merchant hardly.
+  const missed = !first && rand() < F.dodge;
+  sh.below = true; sh.zig = true;
+  if (missed) {
+    log('A fish away. She heels hard across its track, and it runs on past her stern into empty sea.', 'warn', 'ACTION');
+    sfx('ping');
+  } else {
+    const dmg = Math.max(1, Math.round(WEAPONS.torpedo.power * (0.75 + rand() * 0.5)));
+    sh.hp = (sh.hp == null ? st.hull : sh.hp) - dmg;
+    log(first
+      ? `A fish away from ${at} m, and she never hears it. A long count, then the sea stands up white against her side — ${dmg} into her.`
+      : `A fish away. She is turning, and not fast enough: it takes her aft — ${dmg} into her.`, 'warn', 'ACTION');
+    sfx('impact');
+  }
+  stressHold('the firing shook it', 0.3);   // a live warhead in the hold does not love a fight
+  if (!state.alive) return missed;
+  if (sh.hp <= 0) {
+    // ALL OF HER HOLD GOES DOWN WITH HER. Nobody is alongside to take any of it
+    // off: it is on the bottom for the dive (D13), and you are already on the way down.
+    sh.gone = true;
+    log(`${ucfirst(H.name)}${sh.known ? ' of ' + cu.short : ''} breaks her back and goes down by the stern. The sea closes over her in a minute.`, 'danger', 'ACTION');
+    const wreck = sinkToWreck(sh, st.cargo);
+    if (wreck) log(`She settles on the bottom in ${wreck.d} m${st.cargo > 0 ? ', hold and all. Nothing came off her: it is down there for the dive' : ''}. The chart has where she lies.`, '', 'SALVAGE');
+    else if (st.cargo > 0) log('She breaks up as she goes down, and her hold goes with her.', '', 'SALVAGE');
+    for (const m of state.crew) { crewVitals(m); frayNerve(m, 5); }
+    state.ships = state.ships.filter(x => !x.gone);
+    return missed;
+  }
+  if (first) {
+    log(F.heels, 'warn', 'ACTION');
+    const call = aswCall(sh);
+    log('Her wireless is going. Whatever her people have within call will know there is a submarine here.', 'warn', 'ACTION');
+    if (!aswStart(sh, state.q, state.r, false) && call.heard) {
+      earSays(`Fast screws, turning toward us${sir()}. Something with racks is answering her.`,
+              'Fast screws, turning toward you. Something with racks is answering her.', 'danger', 'CONTACT');
+    }
+  }
+  return missed;
+}
+// FROM THE SURFACE, ON A CARD: dive under her and open the card above. With a
+// reach, the sea is wound forward first until she is that close (`sheCloses`).
+function belowFromSurface(id, reach) {
+  const sh = shipById(id);
+  if (!sh) return cardDone();
+  const mark = logHistory[logHistory.length - 1];
+  if (reach > 0 && hexDistance(sh, { q: state.q, r: state.r }) > reach) {
+    const here = sheCloses(sh, reach);
+    if (!state.alive) return cardClose();
+    if (!here) { sh.evaded = true; return cardResult(sh, 'She has lost you', [cP('She never came up. Whatever she turned for, she has thought better of it.')]); }
+  }
+  log('You flood the tanks and take the boat down, under the reach of her guns.', '', 'HELM');
+  changeDepth(activeSub().diveStep);
+  if (!state.alive) return cardClose();
+  if (state.currentDepth <= 0) return cardResult(sh, 'No water to dive in', cardSaidSince(mark));
+  belowShow(sh, cardSaidSince(mark), belowReaches(sh) ? 'You are under her, and her guns cannot reach you here.'
+    : 'From down here the Ear cannot hold her. She is out of reach of the tubes.');
+}
+
+// A HULL WITH RACKS HUNTS THE BOAT UNDER WATER. `fq,fr` is where she believes the
+// boat is; `next` the first turn she may run over it again; `lost` how many turns
+// running she has listened and heard nothing. `shipsTick` steers her at the fix
+// and calls `aswListen` and `aswPass`; on the surface the surface rules have her.
+function aswStart(sh, fq, fr, called) {
+  if (!sh || sh.gone || shipStats(sh.culture, sh.hull).depthCharge <= 0) return false;
+  sh.asw = { fq: fq, fr: fr, lost: 0, next: state.moves + 1, called: !!called, had: !called, told: !called };
+  sh.evaded = false; sh.fleeing = false; sh.hostileTo = true;
+  return true;
+}
+// Her wireless: every hull with racks of her people within ASW_CALL comes to where
+// she was hit. Returns how many, and the first the boat can hear turning.
+function aswCall(from) {
+  const out = { n: 0, heard: null };
+  for (const o of (state.ships || [])) {
+    if (o === from || o.gone || o.asw || o.culture !== from.culture) continue;
+    if (hexDistance(o, from) > ASW_CALL) continue;
+    if (!aswStart(o, from.q, from.r, true)) continue;
+    out.n++;
+    if (!out.heard && hexDistance(o, { q: state.q, r: state.r }) <= passiveContactR(0, o.q, o.r)) { out.heard = o; o.asw.told = true; }
+  }
+  return out;
+}
+// HER EAR AGAINST THE BOAT'S QUIET, across the layer as every ear in this sea is.
+// Rigged silent, only a hull right over the boat picks her up, and not always.
+function aswListen(sh) {
+  const A = sh.asw, d = hexDistance(sh, { q: state.q, r: state.r });
+  const ear = Math.floor(HULLS[sh.hull].ear * layerDamp(0, state.currentDepth, state.q, state.r));
+  const heard = sonarSilent() ? (d <= 1 && rand() < 0.5) : d <= ear;
+  if (heard) {
+    A.fq = state.q; A.fr = state.r; A.lost = 0; A.had = true;
+    // One that answered a call, the first time the boat can hear her coming.
+    if (!A.told && d <= passiveContactR(0, sh.q, sh.r)) {
+      A.told = true;
+      earSays(`Fast screws, coming straight for us${sir()}. She has our bearing.`, 'Fast screws, coming straight for you. She has your bearing.', 'danger', 'CONTACT');
+    }
+    return;
+  }
+  if (++A.lost < ASW_LOSE) return;
+  sh.asw = null; sh.evaded = true;
+  if (A.had) earSays(`Her screws are opening the range${sir()}. She has lost us.`, 'Her screws open the range and fade. She has lost you.', 'good', 'CONTACT');
+}
+// THE RUN OVER THE TOP: the D8 charges, at the boat's depth, on a fix she has
+// this turn, from right over the boat — then a turn to come round again.
+function aswPass(sh) {
+  const A = sh.asw;
+  if (!A || A.lost > 0 || state.moves < A.next) return;
+  if (hexDistance(sh, { q: state.q, r: state.r }) > 1) return;
+  A.next = state.moves + 2;
+  const reach = dcReach(state.currentDepth);
+  if (reach <= 0) {
+    log('Charges, a long way above. The boat shivers and that is all. She cannot reach this deep.', 'good', 'SAIL');
+    sh.asw = null; sh.evaded = true;   // and she knows it
+    return;
+  }
+  const dmg = Math.max(1, Math.round(shipStats(sh.culture, sh.hull).depthCharge * DC_PER * reach * (sonarSilent() ? 0.5 : 1) * (0.7 + rand() * 0.6)));
+  state.hull = Math.max(0, state.hull - dmg);
+  log('She runs over the top of you and the charges come down. A hammer on the hull, then another. ' + dmg + ' taken.', 'danger', 'HULL');
+  sfx('impact');
+  checkDeath();
 }
 
 // WHAT SHE KNOWS. Sean's list: "hints about sinkholes or ruins or sunken vessels
@@ -13011,17 +13364,30 @@ function shipsTick() {
           : `${ucfirst(CULTURES[sh.culture].short)} know your boat.`);
     } else if (!hunt && sh.chasing) {
       sh.chasing = false;
-      if (state.currentDepth > 0) log('Her screws go on over the top of you and then away. Whatever she was looking for, it was on the surface.', '', 'SONAR');
+      if (state.currentDepth > 0 && !sh.asw && !sh.below) log('Her screws go on over the top of you and then away. Whatever she was looking for, it was on the surface.', '', 'SONAR');
     }
-    const tq = hunt ? state.q : sh.toQ, tr = hunt ? state.r : sh.toR;
+    // FROM BELOW (A16). A hull with racks that has been called to the boat hunts
+    // it under water: she listens, then steers at her fix. One fired on from below
+    // with no racks runs from the boat while it is down there and near. With the
+    // boat up top, the surface rules have both of them again.
+    let asw = false;
+    if (sh.asw) {
+      if (state.currentDepth <= 0 || state.foot) sh.asw = null;
+      else { aswListen(sh); asw = !!sh.asw; }
+    }
+    const flee = !hunt && !asw && sh.below && st2.depthCharge <= 0 && state.currentDepth > 0
+      && (sh.q !== state.q || sh.r !== state.r);
+    const keep = hunt || asw || flee;   // steering at something that is not a harbour: never "arrives"
+    const tq = hunt ? state.q : asw ? sh.asw.fq : flee ? sh.q + (sh.q - state.q) * 4 : sh.toQ;
+    const tr = hunt ? state.r : asw ? sh.asw.fr : flee ? sh.r + (sh.r - state.r) * 4 : sh.toR;
     sh.prog += st2.speed;
     while (sh.prog >= 1) {
       sh.prog -= 1;
       const d = hexDistance(sh, { q: tq, r: tr });
-      if (d <= 0) { sh.arrived = !hunt; break; }
+      if (d <= 0) { sh.arrived = !keep; break; }
       // one hex toward the destination, by the cube-coordinate difference
       const nxt = shipStepToward(sh.q, sh.r, tq, tr);
-      if (!nxt) { sh.arrived = !hunt; break; }
+      if (!nxt) { sh.arrived = !keep; break; }
       const mq = nxt.q - sh.q, mr = nxt.r - sh.r;
       // A HULL LEFT STANDING ON A HARBOUR. If the spawn could find no water beside a
       // port — a one-hex inlet, a dock walled in by its own island — she is on land and
@@ -13052,7 +13418,7 @@ function shipsTick() {
       } else {
         let i0 = -1;
         for (let k = 0; k < SHIP_DIRS.length; k++) if (SHIP_DIRS[k][0] === mq && SHIP_DIRS[k][1] === mr) { i0 = k; break; }
-        if (i0 < 0) { sh.arrived = !hunt; break; }
+        if (i0 < 0) { sh.arrived = !keep; break; }
         // Which way round? Whichever side leaves her nearer the port she is making
         // for. Decided once, then held until the water opens.
         if (sh.skirtSense !== 1 && sh.skirtSense !== -1) {
@@ -13069,7 +13435,7 @@ function shipsTick() {
         }
         // TRULY BOXED IN — a cove with one mouth and the mouth behind her. She gives
         // that voyage up rather than sit in it jittering; the harbours put out another.
-        if (!moved) { sh.arrived = !hunt; break; }
+        if (!moved) { sh.arrived = !keep; break; }
       }
     }
     if (sh.arrived) {
@@ -13095,6 +13461,9 @@ function shipsTick() {
       log('She is alongside and she does not hail.', 'danger', 'SAIL');
       shipOpensFire(sh);
     }
+    // ...AND UNDER THE WATER, HER RACKS (A16): over the boat, on a fix, she drops.
+    if (asw && !sh.gone && sh.asw) aswPass(sh);
+    if (!state.alive) return;
   }
   state.ships = state.ships.filter(sh => !sh.gone);
 
@@ -13178,6 +13547,17 @@ function shipsTick() {
       const km2 = (d * 60 / 1000).toFixed(1);
       const screws = `Screws on the surface — ${bearing(state.q, state.r, sh.q, sh.r)}, about ${km2} km, fast and shallow.`;
       earSays(screws, screws, '', 'SONAR');
+    }
+  }
+  // IN REACH OF THE TUBES (A16): said once a hull, so the Attack button that has
+  // just come up under water is never a mystery.
+  if (state.currentDepth > 0 && (state.torpedoes || 0) > 0) {
+    for (const sh of state.ships) {
+      if (sh.toldReach || sh.below || !belowReaches(sh)) continue;
+      sh.toldReach = true;
+      earSays(`Screws inside three hexes${sir()} — she is in reach of the tubes.`,
+              'Screws inside three hexes: she is in reach of the tubes. ATTACK lays a fish on her.', '', 'CONTACT');
+      break;
     }
   }
 
@@ -15293,6 +15673,9 @@ function fireWeapon() {
   }
   if (!key) {
     if (!state.armament && state.torpedoes <= 0) { log('You carry no weapon. Buy an armament at the dock.', 'warn', 'ARMS'); return; }
+    // NOTHING IN THE WATER, BUT A HULL OVERHEAD IN REACH OF THE TUBES (A16): that
+    // is what the captain is pointing the boat at, so FIRE opens her card.
+    if (state.torpedoes > 0 && shipBelowReach()) { attackFromButton(); return; }
     // If a boat is out there but not yet placed, say so — that is the whole game.
     const ghost = state.creatures.find(c => c.type === 'rival' && !c.gone && !c.crippled
       && hexDistance({q: c.q, r: c.r}, {q: state.q, r: state.r}) <= passiveContactR(c.depth, c.q, c.r) + 2 && !rivalLocalized(c));

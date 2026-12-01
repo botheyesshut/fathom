@@ -15,7 +15,7 @@
 // Fonts, the icon and the music are CACHE-FIRST — they are immutable, they are
 // the slow bytes, and re-fetching them on a phone is the thing worth avoiding.
 
-const VERSION = 'fathom-v38';  // bumped: a ship that goes down is a wreck on the bottom with half her hold in her, and you can follow her down (D13)
+const VERSION = 'fathom-v39';  // bumped: from 60 to 120 m a torpedo reaches a ship on the surface, and each hull answers as she is built: a merchant runs and calls for help, a destroyer hunts you with her charges (A16)
 const SHELL = [
   './',
   'fathom-chart.html',

@@ -305,6 +305,37 @@ async function runDevice(browser, devName, base, outDir) {
       await step('boat-card-again', press('#btn-sail'));
       await step('boat-card-close', async () => { await page.click('#card-choices button:has-text("Leave her be")'); });
     }
+    // A16: a ship fought from below. A merchant is planted on the surface two hexes off,
+    // the boat held at the first step down with three fish, and the Attack button pressed
+    // as a thumb would: her card, one fish, her card again, let her go. A plant, not a sail.
+    const shipPlanted = await page.evaluate(() => {
+      try {
+        if (!state.alive) return 'the boat is not alive';
+        if (state.foot) return 'the captain is ashore';
+        for (let i = 0; i < 6 && state.currentDepth > DEPTH_GRID; i++) changeDepth(-activeSub().diveStep);
+        if (state.currentDepth < DEPTH_GRID) changeDepth(activeSub().diveStep);
+        if (state.currentDepth !== DEPTH_GRID) return 'could not hold the first step down (depth ' + state.currentDepth + ')';
+        let at = null;
+        for (const [dq, dr] of [[2, 0], [-2, 0], [0, 2], [0, -2], [2, -2], [-2, 2]]) {
+          const t = tileAt(state.q + dq, state.r + dr);
+          if (t && !t.wall) { at = { q: state.q + dq, r: state.r + dr }; break; }
+        }
+        if (!at) return 'no open water two hexes off';
+        const st = shipStats('mariners', 'merchant');
+        const sh = { id: 'browse-below', hull: 'merchant', culture: 'mariners', q: at.q, r: at.r, toQ: at.q + 60, toR: at.r,
+          fromName: 'Somewhere', toName: 'Elsewhere', hp: st.hull, prog: 0, seen: true, followed: false };
+        state.ships.push(sh);
+        state.torpedoes = Math.max(state.torpedoes || 0, 3);
+        if (typeof updateHUD === 'function') updateHUD();
+        return shipBelowReach() === sh ? null : 'the planted ship is not in reach of the tubes (the Ear hears ' + passiveContactR(0, sh.q, sh.r) + ' hexes)';
+      } catch (e) { return 'threw: ' + String(e && e.message || e).slice(0, 120); }
+    });
+    await step('below-plant', async () => (shipPlanted ? { skipped: 'ship not planted: ' + shipPlanted } : null));
+    if (!shipPlanted) {
+      await step('below-card', press('#btn-attack'));
+      await step('below-fire', async () => { await page.click('#card-choices button:has-text("Fire a torpedo")'); });
+      await step('below-let-go', async () => { await page.click('#card-choices button:has-text("Let her go")'); });
+    }
   }
   await ctx.close();
   return rec;
