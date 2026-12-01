@@ -8,6 +8,38 @@ BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
 
+## 2026-12-01 — D12 item 2 done: turning the phone with the chart open is now watched every night
+
+**Changed**
+- Nothing in the game. The browser playtest now turns the phone under an open sea chart and back, at every width, and checks the sheet and its buttons stay on screen.
+- No new build; `sw.js` untouched (still v36).
+
+**Broke** — nothing. Battery green on arrival (ALL SUITES PASSED); dead functions 0. Only `tests/browse.js` changed. The new check failed once with the chart's redraw switched off, then passed.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Open the chart upright, then turn the phone on its side | sea chart | the sheet refills the screen; both button rows still reachable |
+| 2 | Turn it back upright with the chart still open | sea chart | the sheet returns to its old shape, nothing cut off |
+| 3 | Start a new campaign and read the first ten turns | sea, phone | anything you have to guess at |
+
+**What the playtest found**
+- Browser playtest RAN (box Chromium; `playwright install` failed, as the skill expects): phone, landscape, desktop: nothing past the edge, 0 console errors, 0 failed requests. Map 40% / 63% / 52%.
+- Rotation with the chart open holds — MOBILE — Verified
+  Evidence: `tests/out/phone/05-chart-rot.png` (opened): sheet 800x250 with head and foot on screen; `browse.md` rotation lines at all three widths
+  Fix, if obvious: none needed   Impact: none
+- **The long boat card still needs one scroll to reach "Carry on" in landscape** — MOBILE, BUTTONS — still true (B6; waiting on your answer below)
+  Evidence: `browse.md` landscape cards line (boat-signal)   Impact: cosmetic
+- Bots, 40 x 300: 8 of 40 died (6 air, 2 hull); no invariant broken; median 3 crates banked (the income question, yours); the deep and abyss reached 0%. First hour: 0 of 40 died; collision hull cost 8, explained. Dead functions 0.
+
+**Questions for Sean**
+- Still open from yesterday: on a phone on its side, may a long card hide its picture so every button fits without a scroll?
+
+**Tomorrow** — D12 item 3: a 640 px-tall phone (360x640) in `browse.js`.
+
+---
+
 ## 2026-11-30 — B6 built: cards on a phone on its side open at the top, with the buttons in reach
 
 **Changed**

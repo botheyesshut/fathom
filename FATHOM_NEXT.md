@@ -649,8 +649,25 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
      - Measured only; the plant is a plant (a hand-made `rival`), not a boat sailed to.
      - My calls: the planted culture (mariners) and name (Kittiwake), copied from the
        test. **Knob:** delete the `D12 item 1` block after `step('ascend'`.
-  2. A real rotation with the chart open: 375×812 → 812×375 in `browse.js`, with a
-     screenshot after. B5 only read the handler.
+  2. ~~A real rotation with the chart open: 375×812 → 812×375 in `browse.js`, with a
+     screenshot after. B5 only read the handler.~~ **DONE 2026-12-01 (no game code
+     touched, so no `sw.js` bump).** After the `chart` step, `browse.js` swaps the
+     viewport under the open sheet (`setViewportSize`, width and height exchanged),
+     audits, swaps back, audits: steps `chart-rot`, `chart-rot-back`, at every width.
+     The audit now reports the sheet (`sheet`: canvas size, right, bottom, head top,
+     foot bottom) and `browse.md` prints a "rotation with the chart open" line that
+     says SHEET OFF SCREEN if the sheet or its two button rows leave the screen.
+     - Fixed / still true: B5's rotation line holds, MEASURED. Phone to its side: sheet
+       redrawn 800x250, head and foot both on screen (opened `phone/05-chart-rot.png`);
+       back upright 347x317, same as before the turn. Desktop 1280x800 to 800x1280 and
+       back: inside the screen both ways (numbers only, screenshot not opened).
+     - The check can fail: with the `resize` redraw switched off in a scratch copy of
+       the page, the same run printed SHEET OFF SCREEN at chart-rot (sheet stale at
+       317 px tall in a 375 px screen); restored, it passes.
+     - Measured only: `setViewportSize` is a resize event, not a real gyro turn.
+     - My calls: what counts as off screen (any edge past the viewport, head above the
+       top, page overflow). **Knob:** delete the two `chart-rot` steps before
+       `step('chart-close'` and the `rotation with the chart open` line in `summarise`.
   3. A 640 px-tall phone: `browse.js` at 360×640 (M8).
   4. The `.btn:disabled` contrast, measured. B5 only read the rule.
   5. Does Jettison take two taps? Drive it (M1).

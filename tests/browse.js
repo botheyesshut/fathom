@@ -151,6 +151,12 @@ function auditInPage() {
     controlsSeen: controls.length,
     offRight, offBottom, small, clipped, cutOff, panelsOpen, cardUp, cardOff, cardScrollTop,
     chartH: chartRect ? Math.round(chartRect.height) : null,
+    // D12 item 2: the sea chart's own sheet and its two button rows, for a rotation with it open.
+    sheet: (() => { const c = document.getElementById('chart-canvas'); const p = document.getElementById('seachart');
+      if (!c || !p || !p.classList.contains('show')) return null;
+      const r = c.getBoundingClientRect(), f = document.getElementById('chart-foot'), h = document.getElementById('chart-head');
+      const fb = f ? f.getBoundingClientRect().bottom : 0, ht = h ? h.getBoundingClientRect().top : 0;
+      return { w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right), bottom: Math.round(r.bottom), bitmapW: c.width, footBottom: Math.round(fb), headTop: Math.round(ht) }; })(),
     controlsRow: rowRect ? { top: Math.round(rowRect.top), bottom: Math.round(rowRect.bottom), right: Math.round(rowRect.right), buttons: row.querySelectorAll('button').length } : null,
   };
 }
@@ -247,6 +253,19 @@ async function runDevice(browser, devName, base, outDir) {
   await step('look', press('#btn-look'));
   await step('ping', press('#btn-ping'));
   await step('chart', press('#btn-chart'));
+  // D12 item 2: a real rotation with the chart open. The viewport is swapped under a page
+  // that has the sheet up (as a phone turned in the hand does), and the sheet must redraw to
+  // fit the new shape: inside the screen, its head and foot on screen. Then turned back.
+  await step('chart-rot', async () => {
+    const v = page.viewportSize();
+    await page.setViewportSize({ width: v.height, height: v.width });
+    await page.waitForTimeout(500);
+  });
+  await step('chart-rot-back', async () => {
+    const v = page.viewportSize();
+    await page.setViewportSize({ width: v.height, height: v.width });
+    await page.waitForTimeout(500);
+  });
   await step('chart-close', press('#chart-close'));
   if (!QUICK) {
     await step('more', press('#btn-more'));
@@ -311,6 +330,11 @@ function summarise(report) {
     L.push('- controls wholly BELOW the viewport: ' + (offB.length ? offB.map(h => h.el + ' (at ' + h.steps.slice(0, 3).join('/') + (h.scrollsIn ? ', reachable: ' + h.scrollsIn + ' scrolls' : ', NOTHING SCROLLS') + ')').join('; ') : 'none'));
     const cut = hits('cutOff');
     L.push('- controls CUT OFF by the bottom edge, nothing to scroll: ' + (cut.length ? cut.map(h => h.el + ' (' + h.by + ' px, at ' + h.steps.slice(0, 3).join('/') + ')').join('; ') : 'none'));
+    const rot = steps.filter(s => /^chart-rot/.test(s.step) && s.audit);
+    if (rot.length) {
+      const badR = rot.filter(s => { const a = s.audit, c = a.sheet; return !c || c.right > a.viewport.w + 1 || c.bottom > a.viewport.h + 1 || c.footBottom > a.viewport.h + 1 || c.headTop < -1 || a.pageOverflowX > 0; });
+      L.push('- rotation with the chart open: ' + rot.map(s => s.step + ' ' + s.audit.viewport.w + 'x' + s.audit.viewport.h + (s.audit.sheet ? ' sheet ' + s.audit.sheet.w + 'x' + s.audit.sheet.h : ' NO SHEET')).join('; ') + ' — ' + (badR.length ? 'SHEET OFF SCREEN at ' + badR.map(s => s.step).join(', ') : 'sheet and its buttons inside the screen every time'));
+    }
     const cardSteps = steps.filter(s => s.audit && s.audit.cardUp);
     if (cardSteps.length) { const bad = cardSteps.filter(s => s.audit.cardOff.length || s.audit.cardScrollTop > 0); L.push('- cards: ' + cardSteps.length + ' seen; ' + (bad.length ? 'BUTTONS OFF SCREEN OR BOX SCROLLED at ' + bad.map(s => s.step + (s.audit.cardOff.length ? ' [' + s.audit.cardOff.join(', ') + ']' : '') + (s.audit.cardScrollTop ? ' scrollTop ' + s.audit.cardScrollTop : '')).join('; ') : 'every button on screen, box at its top')); }
     const chartHs = steps.filter(s => s.audit && s.audit.chartH !== null && !s.audit.panelsOpen.length).map(s => s.audit.chartH);
