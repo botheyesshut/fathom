@@ -8730,8 +8730,75 @@ function actionRound(id, what) {
   if (!state.alive) return cardClose();
   const said = cardSaidSince(mark);
   const b = beatNow();
-  if (sh.gone) return cardResult(sh, 'She is gone', [beatHtml(b)].concat(said), null, { beat: b, sinking: true });
+  if (sh.gone) {
+    const extra = { beat: b, sinking: true };
+    // AND YOU CAN GO AFTER HER (D13): when she left a wreck within a hex of the boat.
+    const w = sh.wreck;
+    if (w && state.currentDepth === 0 && hexDistance(w, { q: state.q, r: state.r }) <= 1) {
+      extra.choices = [
+        { label: 'Follow her down', sub: `She settles in about ${w.d} m`, primary: true, act: () => followDown(w) },
+        { label: 'Carry on', act: cardDone },
+      ];
+    }
+    return cardResult(sh, 'She is gone', [beatHtml(b)].concat(said), null, extra);
+  }
   actionShow(sh, said, sh.fleeing ? 'She is running, and she is still in reach.' : null, b);
+}
+
+// FOLLOW HER DOWN (D13). Sean's bonus. A dive a step at a time beside her, on a
+// timer so it is watched rather than read: each step is a real dive — the air,
+// the turn, the pressure, whatever is down there — and the first few say how she
+// goes. It ends where she settles (and arriving beside her boards her, as any
+// wreck on the bottom does); or at the deepest this hull is rated for; or when
+// the way down shuts, a hazard comes up, or anything else opens a card.
+const FOLLOW_LINES = [
+  'You flood the tanks and go down with her. The light goes green, then grey.',
+  'She falls past the sail close enough to touch, her screws still turning, slower each time round.',
+  'Something lets go inside her with a long iron groan. Her boats tear loose and go up past you, end over end.',
+  'She is turning as she goes, slow as a leaf. Nobody in the control room says anything.',
+  'The dark takes her outline and gives it back. The Ear calls her bearing in a whisper, as if she could hear.',
+];
+const FOLLOW_MS = 700;
+let followRec = null, followTimer = 0, followIdx = 0;
+function followDown(w) {
+  // Not cardDone: going down after her is the end of any voyage she interrupted.
+  cardClose();
+  if (state.passage) state.passage.resume = false;
+  if (!state.alive || state.foot) return;
+  // Onto her hex first: she went down there, not here. (Already following, so the
+  // sounder keeps its news about what is under the keel to itself.)
+  followRec = w; followIdx = 0;
+  if (state.q !== w.q || state.r !== w.r) {
+    move(w.q, w.r);
+    if (state.q !== w.q || state.r !== w.r) { followRec = null; log('The water where she went down will not let the boat in.', 'warn', 'HELM'); return; }
+  }
+  followStep();
+  if (followRec) followTimer = setInterval(followStep, FOLLOW_MS);
+}
+function followStop(why) {
+  if (followTimer) { clearInterval(followTimer); followTimer = 0; }
+  followRec = null;
+  if (why) log(why, 'warn', 'HELM');
+  render();
+}
+function followStep() {
+  const w = followRec;
+  if (!w || !state.alive || state.foot || cardNow || state.q !== w.q || state.r !== w.r) return followStop(null);
+  // A wreck is worked from within one step of where she rests, as every prize is.
+  const reach = w.d - DEPTH_GRID;
+  if (state.currentDepth >= reach) return followStop(null);
+  const sub = activeSub(), step = sub.diveStep;
+  const hz = autoHazard();
+  if (hz) return followStop('You break off following her — ' + hz + '.');
+  if (state.currentDepth + step > safeDepthNow()) {
+    return followStop(`She goes on down past where the ${sub.name} can follow. The chart has where she lies: ${w.d} m.`);
+  }
+  if (diveBlocked(1)) return followStop('The way down shuts here, and she goes on without you.');
+  // Said before the dive, so it reads in order: arriving beside her opens her deck.
+  if (state.currentDepth + step >= reach) log('She is down. She lies over on her side in the silt, and the sea has her now.', '', 'FOLLOW');
+  else if (followIdx < FOLLOW_LINES.length) log(FOLLOW_LINES[followIdx++], '', 'FOLLOW');
+  changeDepth(step);
+  if (!state.alive || state.foot || state.currentDepth >= reach) followStop(null);
 }
 
 function shipInReach() {
@@ -8933,10 +9000,19 @@ function attackShip() {
     // ever robs one.
     sh.gone = true;
     log(`${H.name.charAt(0).toUpperCase() + H.name.slice(1)} of ${cu.short} goes down by the head, and the sea takes about four minutes over it.`, 'danger', 'ACTION');
-    if (st2.cargo > 0) {
-      state.cargo += st2.cargo;
-      log(`${st2.cargo} crate${st2.cargo === 1 ? '' : 's'} off her before she goes. It is salvage now, and it was somebody's freight an hour ago.`, '', 'SALVAGE');
+    // FOUR MINUTES IS NOT LONG ENOUGH TO EMPTY A HOLD (D13). What does not come
+    // off her goes to the bottom in her; with no bottom to settle on, she is
+    // simply gone and it all comes off, as it always did.
+    const down = Math.floor(st2.cargo * SUNK_KEEPS);
+    const wreck = sinkToWreck(sh, down);
+    const got = wreck ? st2.cargo - down : st2.cargo;
+    if (got > 0) {
+      state.cargo += got;
+      log(`${got} crate${got === 1 ? '' : 's'} off her before she goes.` + (wreck && down > 0
+        ? ' The rest goes down with her.'
+        : ' It is salvage now, and it was somebody\'s freight an hour ago.'), '', 'SALVAGE');
     }
+    if (wreck) log(`She settles on the bottom in ${wreck.d} m. The chart has where she lies.`, '', 'SALVAGE');
     // A crew watches you do this.
     for (const m of state.crew) { crewVitals(m); frayNerve(m, 5); }
     state.ships = state.ships.filter(x => !x.gone);
@@ -12169,11 +12245,59 @@ function maybeShelfWreck(q, r, seafloor) {
   setTile(q, r, stack[0].type, true);
 }
 
+// THE SEA KEEPS WHAT YOU SINK (D13, 2026-12-01). Sean: "When a ship goes down,
+// why not add that ship as a wreck to the bottom of the sea? Bonus: if the sub
+// could follow the boat down, that would be really cool."
+//
+// She goes to the bottom of the hex she sank in as a wrecked boat — a `hull`
+// prize on the floor, the thing `maybeShelfWreck` lays and the same deck to walk
+// — and what did not come off her in the four minutes she took goes down with
+// her: SUNK_KEEPS of her hold, as crates in her biggest rooms (`interiorAt`). So
+// a ship sunk is worth what it always was, half of it now and half for the dive,
+// and her own deck besides. No tenant: she sank minutes ago. `state.sunk`
+// remembers her; `ensureChunk` lays her again whenever her water is built, and
+// `resumeGame` does it for any water built before the save was read.
+const SUNK_KEEPS = 0.5;   // of her hold that goes down with her. 0 = it all comes off, as before
+function sunkAt(q, r, d) {
+  return (state.sunk || []).find(w => w.q === q && w.r === r && w.d === d) || null;
+}
+function laySunk(w) {
+  const hk = hexKey(w.q, w.r);
+  let stack = cellPois.get(hk);
+  if (!stack) { stack = []; cellPois.set(hk, stack); }
+  if (stack.some(pp => pp.d === w.d)) return;
+  stack.push({ d: w.d, type: 'hull', sunk: true });
+  stack.sort((a, b) => a.d - b.d);
+  setTile(w.q, w.r, stack[0].type, true);
+}
+// Her record, or null when there is no bottom to settle on: a hull that goes down
+// over a shoal, or onto something already resting there, is simply gone.
+function sinkToWreck(sh, crates) {
+  const t = tileAt(sh.q, sh.r);
+  const run = t && !t.wall ? cellRun(sh.q, sh.r, 0) : null;
+  if (!run || run.floor < DEPTH_GRID) return null;
+  const d = run.floor;
+  if ((cellPois.get(hexKey(sh.q, sh.r)) || []).some(pp => pp.d === d)) return null;
+  const w = { q: sh.q, r: sh.r, d: d, hull: sh.hull, culture: sh.culture, crates: Math.max(0, Math.floor(crates || 0)) };
+  if (!state.sunk) state.sunk = [];
+  state.sunk.push(w);
+  laySunk(w);
+  sh.wreck = w;
+  return w;
+}
+
 function ensureChunk(cq, cr) {
   const k = chunkKey(cq, cr);
   if (generatedChunks.has(k)) return;
   generatedChunks.add(k);
   generateChunk(cq, cr);
+  // ...and the hulls you sent down in this water, which no seed remembers.
+  if (state.sunk && state.sunk.length) {
+    for (const w of state.sunk) {
+      const c = hexToChunk(w.q, w.r);
+      if (c.cq === cq && c.cr === cr) laySunk(w);
+    }
+  }
 }
 
 // Per-chunk seeded RNG so chunks are deterministic
@@ -12998,6 +13122,12 @@ function shipsTick() {
       if (sh.hp > 0) continue;
       sh.gone = true;
       if (seen) log(`${HULLS[sh.hull].name.charAt(0).toUpperCase() + HULLS[sh.hull].name.slice(1)} of ${CULTURES[sh.culture].short} goes down, and the other one does not stay to look.`, 'warn', 'ACTION');
+      // ...and nobody took anything off her: her whole hold is on the bottom (D13).
+      // Only one you watched go — a wreck nobody saw is a wreck nobody can name.
+      if (seen) {
+        const w = sinkToWreck(sh, shipStats(sh.culture, sh.hull).cargo);
+        if (w) log(`She goes to the bottom in ${w.d} m, hold and all.`, '', 'ACTION');
+      }
     }
     state.ships = state.ships.filter(sh => !sh.gone);
     if (!state.ships.some(sh => sh.id === a.id) || !state.ships.some(sh => sh.id === b.id)) state._duelTold = null;
@@ -13283,6 +13413,7 @@ const state = {
   tipsSeen: [],
   ordersSaid: [],
   ordersAt: null,
+  sunk: [],           // hulls you sent to the bottom, laid again with their water (D13)
   decoys: 3,          // buoys in the racks; restocked at the dock
   alive: true,
   cameraX: 0, cameraY: 0,   // smoothed camera (follows sub)
@@ -16542,6 +16673,8 @@ function interiorAt(q, r, d, kind) {
   // which wrecks these are.
   const picked = kind === 'hull'
     && (cellPois.get(hexKey(q, r)) || []).some(pp => pp.d === d && pp.picked);
+  // ONE YOU SANK (D13): her own hold is aboard, and nothing has moved in yet.
+  const sunk = kind === 'hull' ? sunkAt(q, r, d) : null;
   const tiles = new Map();
   let caveSize = null;
   // The outer ring stays solid — a deck needs a hull. The entry is punched
@@ -16798,10 +16931,28 @@ function interiorAt(q, r, d, kind) {
     }
   }
 
+  // HER HOLD (D13). A ship you sank carries down what did not come off her: her
+  // crates, stowed in her biggest compartments, on top of whatever a wreck holds.
+  if (sunk && sunk.crates > 0) {
+    let left = sunk.crates;
+    const holds = (rooms.length > 1 ? rooms.slice(1) : rooms.slice()).sort((a, b) => b.w * b.h - a.w * a.h);
+    for (const rm of holds) {
+      for (let y = rm.y; y < rm.y + rm.h && left > 0; y++) {
+        for (let x = rm.x; x < rm.x + rm.w && left > 0; x++) {
+          const t = tiles.get(x + ',' + y);
+          if (t && t.t === 'floor' && !t.loot) { t.loot = 'crate'; left--; }
+        }
+      }
+      if (left <= 0) break;
+    }
+  }
+
   // Something already lives here, and it spawns as far from the breach as the
-  // deck allows — so the place has time to feel merely empty first.
+  // deck allows — so the place has time to feel merely empty first. (Not on a
+  // hull you sank minutes ago; the roll is still made, so every other deck's
+  // dice are where they were.)
   let dweller = null;
-  if (!isBeach && rooms.length > 1 && rnd() < 0.55) {
+  if (!isBeach && rooms.length > 1 && rnd() < 0.55 && !sunk) {
     let best = null, bestD = -1;
     for (const rm of rooms) {
       const c = mid(rm);
@@ -22223,7 +22374,8 @@ function handleTile(tile) {
   // the boat has: there is something under you and you are not on it yet.
   // It gets its own tag so it survives a crowded log.
   const snd = soundingBelow();
-  if (snd && snd.odd && snd.under > 0) {
+  // (Not while following a hull you sank down to the bottom: you know what it is. D13.)
+  if (snd && snd.odd && snd.under > 0 && !followRec) {
     log(`The sounder will not settle. ${snd.oddUnder} m under the keel something answers hard — not silt, not rock. Whatever it is, it is directly beneath you.`,
         'good', 'SOUNDER');
     tip('sounder');
@@ -22319,6 +22471,8 @@ function handleTile(tile) {
     return;
   }
   if (unworked) {
+    // Following her down (D13), the boat says where she is going, not what is beneath.
+    if (followRec && tile.poi !== 'air' && !atReachableBottom(tile)) return;
     const noun = tile.poi === 'air' ? 'A pocket of trapped gas'
                : tile.poi === 'ruin' ? 'A sunken ruin'
                : tile.poi === 'hull' ? 'A boat, on the bottom and open to the sea'
@@ -22467,7 +22621,10 @@ function handleTile(tile) {
           break;
         }
         if (!state.expedition && !state.foot) {
-          log(pickFlavor(FLAVOR.hull), '', 'FOUND');
+          // A hull that went down today is not one the sea has had a long time (D13).
+          const fresh = here && sunkAt(tile.q, tile.r, here.d);
+          log(fresh ? 'She is where she settled, still ticking as she cools, and the silt has not come down on her yet. The breach that sank her is wide enough to take a diver.'
+                    : pickFlavor(FLAVOR.hull), '', 'FOUND');
           enterInterior(tile);
         }
       }
@@ -23058,6 +23215,7 @@ function restart() {
   // thread is about THIS campaign; `tipsSeen` above is deliberately cross-world
   // and says so in a comment, which is the difference.
   state.ordersSaid = []; state.ordersAt = null;
+  state.sunk = [];   // the old sea's wrecks are on the old sea's floor (D13)
   // AND THE OLD SEA'S TRAFFIC GOES WITH IT. `shipsTick` culls by distance unless
   // you are FOLLOWING a hull — so a ship under escort sailed into the new ocean
   // still steering for a harbour in a world that no longer exists.
@@ -23384,6 +23542,7 @@ function doSave(force) {
       tipsSeen: state.tipsSeen,
       ordersSaid: state.ordersSaid,
       ordersAt: state.ordersAt,
+      sunk: state.sunk,
       hailed: state.hailed,
       buoys: state.buoys,
       route: state.route,        // the way back is knowledge, and it is saved
@@ -23535,6 +23694,10 @@ function resumeGame(save) {
   state.tipsSeen = arr(save.tipsSeen);
   state.ordersSaid = arr(save.ordersSaid);
   state.ordersAt = typeof save.ordersAt === 'number' ? save.ordersAt : null;
+  // The hulls you sank (D13). Water already built before this line gets them now;
+  // the rest get them from ensureChunk when it is built.
+  state.sunk = arr(save.sunk).filter(w => w && typeof w.q === 'number' && typeof w.r === 'number' && typeof w.d === 'number');
+  for (const w of state.sunk) { const c = hexToChunk(w.q, w.r); if (generatedChunks.has(chunkKey(c.cq, c.cr))) laySunk(w); }
   // A DECOY IS PAID FOR IN AIR AND IN DECOYS, AND THE BUOY WAS NOT SAVED. Both
   // costs were durable and the thing they bought was not, so a captain who
   // launched one and reloaded — which is exactly what somebody does when

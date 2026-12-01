@@ -78,6 +78,13 @@ vm.runInContext(script + [
   'function __card() { return cardNow; }',
   'const __rand0 = rand; function __rand(v) { rand = v == null ? __rand0 : (() => v); }',
   'function __signalButton() { sailTap(); }',
+  'function __floor(q, r) { const run = cellRun(q, r, 0); return run ? run.floor : null; }',
+  'function __stack(q, r) { return (cellPois.get(hexKey(q, r)) || []).map(p => ({ d: p.d, type: p.type, sunk: !!p.sunk })); }',
+  'function __interior(q, r, d) { const ch = interiorAt(q, r, d, "hull"); return { crates: [...ch.tiles.values()].filter(t => t.loot === "crate").length, dweller: !!ch.dweller }; }',
+  'function __followRec() { return followRec; }',
+  'function __followDeep(w, safe) { const s0 = safeDepthNow; safeDepthNow = () => safe; followRec = w; followIdx = 0; let n = 0; while (followRec && n++ < 100) followStep(); safeDepthNow = s0; return state.currentDepth; }',
+  'function __saveKey() { return SAVE_KEY; }',
+  'function __reloadLays(w) { resetWorldCaches(); state.sunk = []; resumeGame(loadSave()); tileAt(w.q, w.r); return { sunk: state.sunk.length, laid: (cellPois.get(hexKey(w.q, w.r)) || []).some(p => p.d === w.d && p.sunk) }; }',
   'function __tips(v) { tipsOn = v; }',
   'function __briefOpen() { return briefOpen; }',
   'function __eyeStep(g) { return eyeStep({ q: g.q, r: g.r }); }',
@@ -461,6 +468,55 @@ check(storm.whole && Math.abs((storm.from - storm.to) - 44) <= 1, 'two hundred t
 fresh();
 const still = sb.__still(40);
 check(still.whole && Math.abs((still.from - still.to) - 20) <= 1, 'forty turns of the still: whole breaths every turn, the same 0.5 a turn', still.from + ' -> ' + still.to);
+
+//--- 11. THE SEA KEEPS WHAT YOU SINK (D13, 2026-12-01) ------------------------------
+// Sean: "When a ship goes down, why not add that ship as a wreck to the bottom of
+// the sea? Bonus: if the sub could follow the boat down, that would be really cool."
+console.log('\n--- 11. A SHIP SUNK IS A WRECK ON THE BOTTOM, AND YOU CAN FOLLOW HER DOWN (D13) ---');
+fresh();
+S.sunk = [];
+S.torpedoes = 0; S.armament = 'harpoon'; S.cargo = 0;
+sh = sb.__ship('merchant', 'mariners', 1, 'sunk1', true); sh.known = true; sh.seen = true; sh.carded = true; sh.hp = 1;   // east: section 10 walled the west
+const floorHere = sb.__floor(sh.q, sh.r);
+const hold = X.shipStats('mariners', 'merchant').cargo;
+X.attackFromButton();
+sb.__pick('Fire the harpoon gun');
+const wk = (S.sunk || [])[0] || null;
+check(floorHere >= 60 && !!wk && wk.q === sh.q && wk.r === sh.r && wk.d === floorHere,
+  'she goes to the bottom of the hex she sank in', wk ? 'wreck at ' + wk.q + ',' + wk.r + ' in ' + wk.d + ' m; floor ' + floorHere : 'no wreck, floor ' + floorHere);
+check(!!wk && wk.crates === Math.floor(hold * 0.5) && S.cargo === hold - wk.crates,
+  'half her hold goes down with her, the rest comes aboard', wk ? 'hold ' + hold + ': ' + S.cargo + ' aboard, ' + wk.crates + ' down' : '');
+check(said().some(t => /The rest goes down with her/.test(t)) && said().some(t => /She settles on the bottom in \d+ m/.test(t)),
+  'and the log says so', said().filter(t => /goes down with her|settles on the bottom/.test(t)).join(' / ').slice(0, 140));
+check(!!wk && sb.__stack(wk.q, wk.r).some(p => p.d === wk.d && p.type === 'hull' && p.sunk), 'she is a wrecked boat on the hex\'s prize stack, at her depth', wk ? JSON.stringify(sb.__stack(wk.q, wk.r)) : 'no wreck');
+const deckNow = wk ? sb.__interior(wk.q, wk.r, wk.d) : { crates: -1, dweller: null };
+check(!!wk && deckNow.crates >= wk.crates && !deckNow.dweller, 'her deck holds her crates, and nothing lives aboard yet', deckNow.crates + ' crates, dweller ' + deckNow.dweller);
+check(sb.__labels().join(' | ') === 'Follow her down | Carry on', 'the card where she goes down offers to follow her', sb.__labels().join(' | '));
+L.length = 0;
+sb.__pick('Follow her down');
+let fn = 0;
+while (sb.__followRec() && fn++ < 60) sb.followStep();
+check(!!wk && !!S.foot && S.currentDepth >= wk.d - 60 && said().some(t => /She is down/.test(t)) && said().some(t => /still ticking as she cools/.test(t)),
+  'following her goes down beside her and opens her deck', 'depth ' + S.currentDepth + ', ashore ' + !!S.foot + ', ' + said().filter(t => /down with her|She is down|ticking/.test(t)).length + ' lines');
+// The deepest she can be followed: a hull past this boat's rating is left to go on alone.
+// (The rating is pinned at 60 m for the check, so any column 120 m deep will do.)
+fresh();
+let deepHex = null;
+for (let a = -6; a <= 6 && !deepHex; a++) for (let b = -6; b <= 6 && !deepHex; b++) { const f = sb.__floor(sea.q + a, sea.r + b); if (f != null && f >= 120) deepHex = { q: sea.q + a, r: sea.r + b }; }
+S.q = deepHex.q; S.r = deepHex.r; S.currentDepth = 0; L.length = 0;
+const stoppedAt = sb.__followDeep({ q: S.q, r: S.r, d: 99960, hull: 'merchant', culture: 'mariners', crates: 0 }, 60);
+check(stoppedAt === 60 && said().some(t => /past where the .* can follow/.test(t)),
+  'a hull that settles past the rating is followed only as deep as the boat is rated', 'stopped at ' + stoppedAt + ' m: ' + (said().filter(t => /follow|shuts/.test(t))[0] || 'no stop line'));
+// She is remembered: a save carries her, a reload lays her again, a new world forgets her.
+fresh();
+S.sunk = [{ q: sea.q + 2, r: sea.r, d: 120, hull: 'merchant', culture: 'mariners', crates: 3 }];
+sb.doSave(true);
+const savedSunk = (JSON.parse(sb.localStorage.getItem(sb.__saveKey())) || {}).sunk;
+check(Array.isArray(savedSunk) && savedSunk.length === 1 && savedSunk[0].crates === 3, 'the save carries the hulls you sank', JSON.stringify(savedSunk));
+const relaid = sb.__reloadLays(S.sunk[0]);
+check(relaid.sunk === 1 && relaid.laid, 'a reload lays her again on her water', JSON.stringify(relaid));
+sb.restart();
+check(Array.isArray(S.sunk) && S.sunk.length === 0, 'and a new world has none of the old sea\'s wrecks', String(S.sunk && S.sunk.length));
 
 console.log('\n' + (fail === 0 ? 'THE ENCOUNTER HOLDS — ' + ok + ' checks' : fail + ' FAILED of ' + (ok + fail)));
 process.exit(fail === 0 ? 0 : 1);

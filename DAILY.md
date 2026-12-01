@@ -8,7 +8,7 @@ BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
 
-## 2026-12-01 (day, Opus, from Sean's phone) — the chase, the orders, the round, the gauges, landscape (v37)
+## 2026-12-01 (day, Opus, from Sean's phone) — the chase, the orders, the round, the gauges, landscape (v37); sunk ships are wrecks (v38)
 
 Not a night: a day session on Sean's playtest. The ledger entry SEAN'S PHONE,
 2026-12-01 in `FATHOM_NEXT.md` has the measurements.
@@ -29,14 +29,17 @@ Not a night: a day session on Sean's playtest. The ledger entry SEAN'S PHONE,
 - A phone on its side: the chart takes the whole left side. Card buttons sit
   beside the words; upright, they are pinned to the card's foot. That answers B6's
   question without hiding anything.
+- **v38, D13:** a ship that goes down is a wreck on the bottom of her hex. Half
+  her hold comes aboard and half goes down in her. On the card where she sinks,
+  **Follow her down** dives beside her a step at a time and opens her deck.
 
-**Broke** — nothing. Battery green; `encounter.test` §10 adds 14 checks (13 fail on the old build); dead functions 0; `browse.js` clean at phone and landscape.
+**Broke** — nothing. Battery green; `encounter.test` §10 and §11 add 25 checks, and each fails on the build before it; dead functions 0; `browse.js` clean at phone and landscape.
 
 **Test these three**
 
 | # | what | where | look for |
 |---|---|---|---|
-| 1 | Fire on a ship three or four times | surface, any hull | something new happens on every press |
+| 1 | Fire on a ship until she sinks | surface, any hull | something new on every press; then Follow her down |
 | 2 | Turn the phone on its side and sail about | main screen | the chart fills the left; nothing hidden |
 | 3 | Approach a sail with the pier or land in between | near the dock | she steers round and reads her colours |
 

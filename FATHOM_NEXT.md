@@ -693,9 +693,21 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
   down** (Sean, 2026-12-01). SEAN: *"When a ship goes down, why not add that ship
   as a wreck to the bottom of the sea? Bonus: if the sub could follow the boat
   down, that would be really cool."*
-  - **BUILDING 2026-12-01 (Opus, day session).** If this line still says BUILDING
-    and no ledger entry says it landed, the night builds it from this spec. Every
-    word and number below is decided; nothing needs taste.
+  - **BUILT 2026-12-01 (Opus, day session, v38).** Landed as specified below.
+    `encounter.test` §11 (11 checks) fails on v37, passes on v38. Measured
+    headlessly over six worlds, a merchant sunk from the surface: 5 crates came
+    aboard and 4 went down. The wreck lay at the floor of her hex (120–240 m).
+    Her deck held her 4 crates plus 0–3 of its own loot, with no tenant. Following
+    her went down beside her and opened her deck.
+    - In the real page, a sinking over a sinkhole was followed 960 m down a shaft.
+      Five lines of her going, then the dive's own narration, then *"She is down"*
+      and her deck.
+    - A save carries `state.sunk`, a reload lays her again, and `restart()` clears
+      it (`restart.test`: 66 fields).
+    - What the day added beyond the spec: while following her, the sounder and the
+      "put the boat on the floor" hint stay quiet. Arriving beside her says *"She
+      is where she settled, still ticking as she cools…"* instead of the wreck
+      pool's lines about a sea that "has been inside her a long time".
   - She goes to the bottom of the hex she sank in, as a `hull` prize (a wrecked
     boat, the same thing `maybeShelfWreck` lays), at `cellRun(q, r, 0).floor`.
     That only happens if the floor is at least 60 m down and nothing already rests
@@ -912,8 +924,17 @@ Not done, and why:
 - **"Must I be on the surface at the beginning?" Yes.** Today a ship can only be
   engaged on the surface: `shipInReach` refuses at any depth. Under water you can
   only break off. See A16.
-- **Sunk ships as wrecks, and following her down.** This one is building now; see
-  the next entry, or D13 if the session ended first.
+- **Sunk ships as wrecks, and following her down.** Built the same day as D13, in
+  v38. D13 in the queue has the spec and what was measured.
+  - **My calls:**
+    - `SUNK_KEEPS` 0.5: half her hold goes down with her, so a ship sunk pays what
+      it always paid, half now and half for the dive.
+    - No tenant on a fresh wreck.
+    - A duel you watched sends her whole hold down.
+    - The follow steps at 700 ms.
+    - The five lines of her going.
+  - **Knobs:** `SUNK_KEEPS = 0` gives the old payout. Delete the `Follow her down`
+    choice in `actionRound`.
 
 ---
 

@@ -15,7 +15,7 @@
 // Fonts, the icon and the music are CACHE-FIRST — they are immutable, they are
 // the slow bytes, and re-fetching them on a phone is the thing worth avoiding.
 
-const VERSION = 'fathom-v37';  // bumped: the chase steers round the pier, the orders wait their turn, the hull reads whole, each shot lands, and a phone on its side gives the chart its height
+const VERSION = 'fathom-v38';  // bumped: a ship that goes down is a wreck on the bottom with half her hold in her, and you can follow her down (D13)
 const SHELL = [
   './',
   'fathom-chart.html',
