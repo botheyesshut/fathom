@@ -8,6 +8,44 @@ BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
 
+## 2026-12-02 (day, Opus) — the Night Shift builds on its own judgment now, held to the Fathom Constitution
+
+Sean: *"I think this is a harmful bottleneck. I'd like to ease that
+restriction."* The old guardrail, *"build only what's decided"*, is retired.
+
+**Changed**
+- `CONSTITUTION.md` holds Sean's "most important things", in his words: be fun,
+  a pragmatic and pretty UI, depth at every level of play.
+- The night's order is now: a red battery, a Verified bug, a `SEAN:` line, a
+  DECIDED item, then its own **CALL**.
+  - Taste is the night's to decide now: balance, tone, layout, art, a new
+    mechanic, a name for something new.
+  - Each call is written into the queue first, built as its own commit with a
+    knob, and listed under **Calls I made**.
+- An ASK is now only for the hard lines:
+  - his standing rules;
+  - undoing what he asked for;
+  - the setting's canon;
+  - the economy's ceiling;
+  - saves;
+  - the one-file platform.
+- `browse.js` has Sean's own phone on its side as a device: `sideways`, 869×285.
+  It already found something: the Standing Order's OK button needs a scroll
+  there (call C1).
+- The queue has a CALLS section with three to start:
+  - C1, that OK button;
+  - C2, what gives way on a short phone (last night's question, now the night's
+    to answer);
+  - C3, why captains never reach the deep.
+- The cloud routine's prompt says the same.
+
+**Broke** — nothing. No game code touched; no `sw.js` bump.
+
+**For Sean** — strike or change any call with a `SEAN:` line under it, here or
+in the queue. Nothing else waits on you.
+
+---
+
 ## 2026-12-02 (night, Sonnet) — D12 item 3: the short phone, 360x640, is now watched every night
 
 Battery green on arrival (after pulling four commits). No game code touched, so no `sw.js` bump.

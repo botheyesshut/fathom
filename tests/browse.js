@@ -13,6 +13,7 @@
 //   node tests/browse.js                              phone + desktop, seed 20261026
 //   node tests/browse.js --devices phone,landscape,desktop
 //   node tests/browse.js --devices small                 360x640, the short phone (D12 item 3)
+//   node tests/browse.js --devices sideways              869x285, Sean's phone on its side in a browser tab
 //   node tests/browse.js --seed 7 --out tests/out --quick
 //
 // It writes tests/out/browse.json (everything), tests/out/browse.md (the summary
@@ -62,6 +63,10 @@ const DEVICES = {
   // D12 item 3 (M8): a short, narrow phone. 360x640 is the common small Android;
   // the chrome around the map takes a bigger share of it than at 812.
   small:     { viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: ANDROID_UA },
+  // SEAN'S OWN PHONE ON ITS SIDE (measured from his screenshot, 2026-12-01): the game
+  // opens in a Chrome tab whose toolbar takes height, so landscape is 869x285, far
+  // shorter than the 812x375 above. The Constitution (II.A) is judged on his screen.
+  sideways:  { viewport: { width: 869, height: 285 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: ANDROID_UA },
 };
 for (const d of DEVICE_NAMES) if (!DEVICES[d]) { console.error('unknown device ' + d + '; have ' + Object.keys(DEVICES).join(', ')); process.exit(1); }
 

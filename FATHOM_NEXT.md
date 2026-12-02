@@ -1,26 +1,39 @@
-# FATHOM — START HERE (last updated 2026-12-01)
+# FATHOM — START HERE (last updated 2026-12-02)
 
-## THE BUILD QUEUE — read this first; the nightly run builds from it (opened 2026-10-26)
+## THE BUILD QUEUE — read this first; the nightly run builds from it (opened 2026-10-26; rule eased 2026-12-02)
 
 Sean, 2026-10-26: *"The main goal is to make it so more progress can be made
 without my having to stop in and direct little things in order for any
-progress at all to happen."* And, asked what the night may build on its own:
-**"Flag it for me, build only what's decided."** So this list has three kinds
-of entry and the kind is the rule:
+progress at all to happen."* His first guardrail was *"Flag it for me, build
+only what's decided."*
+
+On 2026-12-02 he retired it: *"I noticed that the Night Shift is instructed to
+not do anything except flag it and ask for my permission. On second thought, I
+think this is a harmful bottleneck. I'd like to ease that restriction."* With
+it he gave **the Fathom Constitution** (`CONSTITUTION.md`):
+- be fun;
+- have a pragmatic, interesting and pretty UI;
+- have depth and complexity.
+
+That is now the test for anything nobody asked for. This list has four kinds of
+entry, and the kind is the rule:
 
 | mark | means | who builds it |
 |---|---|---|
-| **BUG** | measured, with the evidence named | the nightly run, first |
-| **DECIDED** | Sean said it, quoted, or it is verification work with no taste in it | the nightly run, in order |
-| **ASK** | a call that is his — balance, tone, a noun, a new mechanic | nobody, until he answers |
+| **BUG** | measured, with the evidence named | the night, first |
+| **DECIDED** | Sean said it, quoted | the night, next, in order |
+| **CALL** | the night's own judgment, held to the Constitution, with the article it serves, the evidence, and the knob that undoes it | the night, after those; Sean strikes or changes one with a `SEAN:` line |
+| **ASK** | only what crosses a hard line (`.claude/skills/fathom-daily/SKILL.md` §3b): his standing rules, undoing what he asked for, the setting's canon, the economy's ceiling, saves, the one-file platform | nobody, until he answers |
 
 He answers by writing a line starting `SEAN:` under the item, here or in
-`DAILY.md`. That line moves the item to DECIDED, his words quoted.
+`DAILY.md`. That line moves the item to DECIDED with his words quoted, or
+strikes or changes a CALL.
 
 The run itself: `.claude/skills/fathom-daily/SKILL.md` (the day), which calls
 `.claude/skills/fathom-playtest/SKILL.md` (the eyes). The eyes are
-`tests/browse.js` — the real page in a headless Chromium at 375×812, 812×375
-and 1280×800, screenshotted after every tap — plus the battery and the bots.
+`tests/browse.js` — the real page in a headless Chromium at 375×812, 360×640,
+812×375, Sean's own 869×285 (`sideways`) and 1280×800, screenshotted after
+every tap — plus the battery and the bots.
 A cloud routine runs the day at 02:30 Pacific so the report is at the top of
 `DAILY.md` by six. No separate branch, at his word: *"We can undo anything we
 do."*
@@ -799,7 +812,55 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
     is in sight on the surface. It says to take torpedoes aboard as soon as
     possible, gives the two depths, and lists the reasons to fight up top.
 
-### ASK — his calls; a `SEAN:` line under any of these moves it up
+### CALLS — the night's own, held to the Constitution (since 2026-12-02)
+
+A call is something nobody asked for that makes Fathom better by
+`CONSTITUTION.md`. The night writes each one here before building it, with:
+- the article it serves;
+- the evidence that sent it there;
+- how it will know it worked;
+- the knob that undoes it.
+
+When built, it is marked BUILT with what was measured. A `SEAN:` line under one
+strikes or changes it, and the night does that first. A call too big for one
+night is a **PLAN**: its slices are listed and built one a night.
+
+The first three were written by Opus on the day the rule changed, from the
+evidence then on hand. The night may reorder them, and adds its own beneath.
+
+- **C1. The Standing Order's OK button is below the fold on Sean's own screen**
+  (II.A).
+  - Evidence: `browse.js --devices sideways` (869×285, 2026-12-02) reports
+    `#brief-ok` wholly below the viewport at the `descend` step, reachable only
+    by scrolling the brief card. A Standing Order is the one window every new
+    captain must close.
+  - Done when: at 869×285, 812×375 and 360×640, every Standing Order's OK button
+    is on screen without a scroll. The encounter cards already manage this:
+    their choices are pinned at the foot, or sit beside the words in landscape.
+  - Knob: the CSS block the fix adds.
+- **C2. What gives way on a short phone** (II.A).
+  - The night's own question of 2026-12-02, unanswered and so now the night's
+    to decide: on a 360×640 phone with MORE open, the sea map is 153 px of 640
+    (24%).
+  - Done when: the map is at least a third of the screen with MORE open at
+    360×640, and nothing else at any size gets worse.
+  - Knob: the CSS block the fix adds.
+- **C3. Captains never reach the deep** (III.A.1). A PLAN.
+  - Evidence: in the bots' 40 × 300 runs the deep and the abyss are reached 0%
+    of the time (DAILY.md, 2026-12-01). Two of the four levels of play in the
+    Constitution, the tunnels and the dry caverns, live down there.
+  - Slice 1, measure: what stops a captain going down? Air, the shelf lid, a
+    missing reason, the bots' own caution? Read `playtest.js` and `firsthour.js`
+    for why the bots never go. Then drive one human-like run down through an
+    opening and write what it met.
+  - Slice 2: one change that puts a reason to go down in front of the captain:
+    a goal in sight, not a general economy buff (his 40-minute ruling).
+  - Knob: per slice.
+
+### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
+
+Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the
+setting's canon, and A3 is his ruling on the economy, so both stay his.
 
 **Answered 2026-11-21** (his words are under DECIDED, above D5). Moved to
 DECIDED: A1 → D8, A7 → D6, A8 → D11, A10 → D6, A11 → D6, A12 → D7, A13 → D10,

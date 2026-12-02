@@ -27,8 +27,12 @@ npm install --no-audit --no-fund        # once per checkout; Playwright only
 npx playwright install chromium         # once per machine; on a bare Linux box
                                         # that complains of missing libraries:
                                         # npx playwright install --with-deps chromium
-node tests/browse.js --devices phone,landscape,desktop
+node tests/browse.js --devices phone,small,landscape,sideways,desktop
 ```
+
+`sideways` is Sean's own phone on its side inside a Chrome tab, 869×285. That
+is shorter than the 812×375 `landscape`, and it is the screen he actually plays
+on.
 
 `browse.js` opens the real page in headless Chromium, taps Dive, answers the
 Standing Orders like a player, presses LOOK, PING, CHART, every panel under
@@ -58,6 +62,7 @@ Then **open the screenshots** — the measurement cannot see an ugly screen:
 - every screenshot `browse.md` names in a finding
 - at phone width always: `03-look`, `05-chart`, `07-more`, `17-descend`
 - at landscape always: `05-chart`
+- at sideways always: `05-chart`, `07-more`, and the `below-card` step
 
 `tests/out/browse.json` has everything else: each step's new log lines, the
 text of every Standing Order, the HUD readings.
@@ -88,6 +93,13 @@ evidence above**, not against imagination:
 | LITERATE | does any line break `VOICE.md`? | twenty log lines sampled from browse.json |
 | OPTIMISER | does anything pay more than it costs? | playtest.js economy lines; `greed.test` guards the known ones |
 | BUTTONS | did any press do nothing visible? | steps in browse.json with `skipped` set or an empty `log` |
+| CONSTITUTION | which article of `CONSTITUTION.md` is weakest tonight, by this evidence: fun (I), the screen (II), depth (III)? | everything above |
+
+**Not only what is broken.** The Constitution asks for fun, a comely screen,
+and real decisions at every level of play. So "boring here", "no real decision
+on this card" and "ugly at 869×285" are findings too. Write each one in the
+same shape as a bug, with the evidence that shows it. The night chooses its
+calls from them.
 
 ## 5. Write the findings
 
