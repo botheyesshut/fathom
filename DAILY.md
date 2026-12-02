@@ -8,6 +8,35 @@ BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
 
+## 2026-12-02 (day, Opus, later) — Fathom is on botheyesshut.com, and a standing order: quality first
+
+Sean asked for Fathom on his website, kept current with every build. He chose a
+button there, "for now".
+
+**Changed**
+- His website, botheyesshut.com, has a **Fathom** button. It is in another repo
+  and already deployed.
+  - It links to the game on GitHub Pages, so it is always the live build, with
+    nothing to sync.
+  - It shows only to the people he picks.
+- His standing order: *"I'm not insisting the game be inline script. It can be
+  anything. Quality first, always. Standing orders."*
+  - The skill's standing-rules table has it.
+  - Hard line 6 no longer protects the one-file form. It keeps only "nothing
+    reaches outside the repo" and "opens with no signal".
+  - Changing the form is still a PLAN, because every instrument reads
+    `fathom-chart.html`.
+  - The routine's prompt says the same.
+
+**Parked:** the game at its own address on his domain. The catch is saves:
+- a new address is a new origin, and a campaign lives in the old one's storage;
+- so the move needs a carry-over built and shipped first.
+
+It is his to start. It is not a CALL for the night: it reaches outside the repo
+and touches saves.
+
+---
+
 ## 2026-12-02 (day, Opus) — the Night Shift builds on its own judgment now, held to the Fathom Constitution
 
 Sean: *"I think this is a harmful bottleneck. I'd like to ease that

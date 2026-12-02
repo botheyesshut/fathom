@@ -61,6 +61,7 @@ The standing rules of this project, which no call of yours repeals:
 | Any change to the world's SHAPE is gated on `worldGen` (`WORLD_GEN`) | or a saved campaign is redrawn under the boat |
 | The game speaks in its own voice | `VOICE.md` |
 | Localhost starts muted | on purpose: he tests with family in the room. Not a bug |
+| Quality first, always | *"I'm not insisting the game be inline script. It can be anything. Quality first, always. Standing orders."* (2026-12-02). One HTML file is how the game is built today, not a rule of his. Never give the form as the reason something can't be done well |
 
 ## 1. Pull and gate
 
@@ -173,8 +174,13 @@ Only these become an ASK (a question in the report) instead of a change:
 5. **Saves.** A campaign in progress must still load and play after your
    change. World shape is gated on `worldGen`, and `restart.test` and
    `save.test` must be green.
-6. **The platform.** One HTML file, no new dependency, no build step, plays
-   offline on his phone. Nothing reaches outside the repo.
+6. **Outside the repo.** Nothing reaches outside it: no new service, host or
+   account, and nothing fetched from another site. The game still opens on
+   his phone with no signal.
+   - The form inside the repo is not a line ("Quality first" in section 0).
+   - But every instrument reads `fathom-chart.html`, and `sw.js` lists the
+     files it keeps. So changing the form is a PLAN under line 7, never one
+     night's sweep.
 7. **Size.** A call that would touch more than about 300 lines of
    `fathom-chart.html` is a PLAN. Build only its first slice tonight.
 

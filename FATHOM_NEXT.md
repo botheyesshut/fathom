@@ -23,7 +23,7 @@ entry, and the kind is the rule:
 | **BUG** | measured, with the evidence named | the night, first |
 | **DECIDED** | Sean said it, quoted | the night, next, in order |
 | **CALL** | the night's own judgment, held to the Constitution, with the article it serves, the evidence, and the knob that undoes it | the night, after those; Sean strikes or changes one with a `SEAN:` line |
-| **ASK** | only what crosses a hard line (`.claude/skills/fathom-daily/SKILL.md` §3b): his standing rules, undoing what he asked for, the setting's canon, the economy's ceiling, saves, the one-file platform | nobody, until he answers |
+| **ASK** | only what crosses a hard line (`.claude/skills/fathom-daily/SKILL.md` §3b): his standing rules, undoing what he asked for, the setting's canon, the economy's ceiling, saves, reaching outside the repo (the one-file form is not a line: *"It can be anything. Quality first, always."*, 2026-12-02) | nobody, until he answers |
 
 He answers by writing a line starting `SEAN:` under the item, here or in
 `DAILY.md`. That line moves the item to DECIDED with his words quoted, or
