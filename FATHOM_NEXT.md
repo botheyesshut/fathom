@@ -674,7 +674,19 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
      - My calls: what counts as off screen (any edge past the viewport, head above the
        top, page overflow). **Knob:** delete the two `chart-rot` steps before
        `step('chart-close'` and the `rotation with the chart open` line in `summarise`.
-  3. A 640 px-tall phone: `browse.js` at 360×640 (M8).
+  3. ~~A 640 px-tall phone: `browse.js` at 360×640 (M8).~~ **DONE 2026-12-02 (no game
+     code touched, so no `sw.js` bump).** `browse.js --devices small` is a new device,
+     360x640, scale 2, touch; every step runs (31 steps, 0 console errors, 0 failed
+     requests, no control past the right edge, no card button off screen, the chart
+     survives a turn to 640x360 and back).
+     - Still true, MEASURED: with MORE open the map is 153 px of 640 (24%), the
+       existing UNDER A THIRD line fires (opened `tests/out/small/08-more.png`: the
+       sea strip is a band between the HUD and the log). Taste half: see the ASK
+       below in DAILY.md (what yields on a short phone). Not changed.
+     - The check can fail: that same line is the one that fires; the 375x812 phone
+       reads 40% and does not.
+     - My calls: the device's size and name (`small`). **Knob:** delete the `small`
+       entry in `DEVICES` in `tests/browse.js`.
   4. The `.btn:disabled` contrast, measured. B5 only read the rule.
   5. Does Jettison take two taps? Drive it (M1).
   6. The Hold's `useItem` refusals: drive one and see where the line lands, under

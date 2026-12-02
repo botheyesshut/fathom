@@ -8,6 +8,39 @@ BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
 
+## 2026-12-02 (night, Sonnet) — D12 item 3: the short phone, 360x640, is now watched every night
+
+Battery green on arrival (after pulling four commits). No game code touched, so no `sw.js` bump.
+
+**Changed**
+- `browse.js` has a new device, `small` (360x640). No player-visible change.
+
+**Broke** — nothing.
+- Battery: ALL SUITES PASSED. `moved.js` not run, nothing in the game changed.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Open MORE on a 360x640 phone, or any short one | main sea screen | the sea strip is a thin band (153 px); can you still read the water? |
+| 2 | Turn the phone sideways with the chart open | chart | sheet refits, both button rows on screen |
+| 3 | Fire from below at a merchant (v39) | 60-120 m, near a sail | her card, her run, the radio call |
+
+**What the playtest found**
+- **On a 360x640 phone with MORE open the sea map is 153 px of 640, a quarter** — MOBILE — Verified
+  Evidence: `tests/out/small/08-more.png` opened; `browse.md` "UNDER A THIRD". 375x812 reads 40%.
+  Fix, if obvious: none; what gives way (log, HUD, control rows) is taste.   Impact: hurts
+- Landscape: `#ping-power` (the ping slider) is below the viewport with Hold open; reachable by scrolling `#controls`. Still true, cosmetic — MOBILE — Verified (`browse.md`, landscape).
+- Phone, landscape, desktop: 0 console errors, 0 failed requests, every card button on screen, nothing past the right edge. Bestiary step skipped (button hidden until met), as before.
+- Bots, firsthour, reachable: not run tonight (the night's change touched only the test harness).
+
+**Questions for Sean**
+1. On a short phone (360x640) with MORE open, the sea map shrinks to a quarter of the screen. Should the log or the HUD give up height to it, or is that fine?
+
+**Tomorrow** — D12 item 4: the `.btn:disabled` contrast, measured.
+
+---
+
 ## 2026-12-01 (day, Opus, later) — ships can be fought from under the water, and each answers as she is built (v39, D14)
 
 Sean said yes to A16: *"Yeah, do everything. Make sure that boats have a way to

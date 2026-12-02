@@ -12,6 +12,7 @@
 // Usage:
 //   node tests/browse.js                              phone + desktop, seed 20261026
 //   node tests/browse.js --devices phone,landscape,desktop
+//   node tests/browse.js --devices small                 360x640, the short phone (D12 item 3)
 //   node tests/browse.js --seed 7 --out tests/out --quick
 //
 // It writes tests/out/browse.json (everything), tests/out/browse.md (the summary
@@ -58,6 +59,9 @@ const DEVICES = {
   phone:     { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: ANDROID_UA },
   landscape: { viewport: { width: 812, height: 375 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: ANDROID_UA },
   desktop:   { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 },
+  // D12 item 3 (M8): a short, narrow phone. 360x640 is the common small Android;
+  // the chrome around the map takes a bigger share of it than at 812.
+  small:     { viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: ANDROID_UA },
 };
 for (const d of DEVICE_NAMES) if (!DEVICES[d]) { console.error('unknown device ' + d + '; have ' + Object.keys(DEVICES).join(', ')); process.exit(1); }
 
