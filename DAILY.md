@@ -8,6 +8,45 @@ BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
 
+## 2026-12-03 — the Standing Order's button stays on screen on a short phone
+
+**Changed**
+- A Standing Order's **Understood** button no longer drops below the fold on
+  Sean's own sideways phone (869×285), nor on 812×375 or 360×640. The words
+  scroll; the title, button and footer stay put. (C1, v40.)
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C1: card as a column, button pinned, tighter type under 520 px tall | II.A; `browse.js` sideways listed `#brief-ok` below the viewport | delete the `C1 (2026-12-03)` CSS block above `#brief-off` |
+
+**Broke** — nothing. Battery green on arrival and after; dead functions none.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | the first Standing Order | phone on its side, new game, tap Dive | Understood fully visible, text scrolls if long |
+| 2 | the same, upright | phone portrait | nothing looks different |
+| 3 | the sea map with MORE open | a 360×640 phone | still a thin strip (C2, not built) |
+
+**What the playtest found**
+- **Sea map is 24% of a 360×640 screen with MORE open** — MOBILE — Verified
+  Evidence: `tests/out/browse.md`, small device, "UNDER A THIRD"
+  Fix, if obvious: let MORE's panel take less height   Impact: hurts (this is C2)
+- **Chart buttons 36–40 px tall; Options toggles 40 px** — MOBILE — Verified
+  Evidence: `browse.md` "controls under 44 px"   Impact: cosmetic
+- **Bots: 80% survive 300 turns; none reach the deep, abyss, a station, or a torpedo** — CONSTITUTION (III) — Verified
+  Evidence: `playtest.js 40 300` NEVER REACHED list   Impact: hurts (C3)
+- Browser run ran with the box's Chromium; `playwright install --with-deps` failed, as the skill expects.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — C2 (the short-phone map), then C3 slice 1.
+
+---
+
 ## 2026-12-02 (day, Opus, later) — Fathom is on botheyesshut.com, and a standing order: quality first
 
 Sean asked for Fathom on his website, kept current with every build. He chose a

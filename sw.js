@@ -15,7 +15,7 @@
 // Fonts, the icon and the music are CACHE-FIRST — they are immutable, they are
 // the slow bytes, and re-fetching them on a phone is the thing worth avoiding.
 
-const VERSION = 'fathom-v39';  // bumped: from 60 to 120 m a torpedo reaches a ship on the surface, and each hull answers as she is built: a merchant runs and calls for help, a destroyer hunts you with her charges (A16)
+const VERSION = 'fathom-v40';  // bumped: the Standing Order's Understood button stays on screen on a short phone (C1); before: from 60 to 120 m a torpedo reaches a ship on the surface, and each hull answers as she is built: a merchant runs and calls for help, a destroyer hunts you with her charges (A16)
 const SHELL = [
   './',
   'fathom-chart.html',
