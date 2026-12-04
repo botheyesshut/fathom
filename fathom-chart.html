@@ -930,6 +930,13 @@
      throwing anything away. */
   #log > .log-entry { display: none; }
   #log > .log-entry:last-child { display: block; }
+  /* C2 (2026-12-04): what gives way on a short upright phone. At 360x640 with MORE
+     open the sea map was 153 px of 640 (24%) because the log kept its 20vh. Under
+     700 px tall the log gives up height (a long message scrolls, a tap still opens the
+     whole log) so the map keeps a third. Knob: C2_LOG_REM, or delete this block. */
+  @media (orientation: portrait) and (max-height: 700px) {
+    #log { --c2-log: 3.1rem; max-height: var(--log-h, var(--c2-log)); min-height: 0; padding: 0.3rem 0.8rem; }
+  }
   #log::-webkit-scrollbar { width: 4px; }
   #log::-webkit-scrollbar-thumb { background: rgba(150,126,84,0.35); border-radius: 2px; }
 

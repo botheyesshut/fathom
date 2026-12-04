@@ -7,6 +7,43 @@ is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
+## 2026-12-04 — the sea map keeps a third of a short upright phone
+
+**Changed**
+- On a 360×640 phone with MORE open the sea map was a thin strip (24%). It is now
+  34%. The message box above the controls is shorter there; a long message scrolls
+  and a tap still opens the whole log. (C2, v41.)
+- Taller phones, landscape, sideways and desktop are unchanged.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C2: log capped at 3.1rem under 700 px tall, upright | II.A; `browse.js` small: map 153 px of 640 | delete the `C2 (2026-12-04)` CSS block, or raise `--c2-log` |
+
+**Broke** — nothing. Battery green on arrival and after; dead functions none; `moved.js` 0 moved.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | the message box | a short upright phone (about 640 tall), dive, ping | is two lines of the message enough, or too cramped? |
+| 2 | the sea map with MORE open | same phone | a fair view of the sea |
+| 3 | tap the message box | same | the whole log still opens |
+
+**What the playtest found**
+- Browser run used the box's Chromium; `playwright install --with-deps` failed, as the skill expects. Not skipped.
+- **Sea map under a third at 360×640 with MORE open** — MOBILE — Verified, fixed tonight (C2).
+- **Bots: 0% reach the deep or the abyss, a torpedo, a better boat or the upgrade shop; only 5 of 36 items ever held** — CONSTITUTION (III) — Verified
+  Evidence: `playtest.js 40 300` output   Impact: hurts (C3 slice 1 next)
+- No invariant broken in 9,892 turns; no errors thrown.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — C3 slice 1: why captains never go down.
+
+---
+
 
 ## 2026-12-03 — the Standing Order's button stays on screen on a short phone
 

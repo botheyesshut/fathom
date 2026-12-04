@@ -845,13 +845,19 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
     `tests/out/sideways/18-descend-orders.png`: title, whole text, Understood and
     the footer all on screen. Yours-by-call: the 94vh cap, the 0.86rem type.
     **Knob:** delete the `C1 (2026-12-03)` CSS block above `#brief-off`.
-- **C2. What gives way on a short phone** (II.A). *(Still open: not built tonight.)*
+- **C2. What gives way on a short phone** (II.A). **BUILT 2026-12-04 (Night Shift, v41).**
   - The night's own question of 2026-12-02, unanswered and so now the night's
     to decide: on a 360×640 phone with MORE open, the sea map is 153 px of 640
     (24%).
   - Done when: the map is at least a third of the screen with MORE open at
     360×640, and nothing else at any size gets worse.
   - Knob: the CSS block the fix adds.
+  - **BUILT 2026-12-04 (Night Shift, v41).** On an upright phone under 700 px tall the
+    log gives up height (3.1rem, `--c2-log`); a long message scrolls and a tap still opens
+    the whole log. Measured, `browse.js`: 360×640 map 153 px (24%) → 215 px (34%); 375×812
+    40%, 812×375, 869×285 and 1280×800 unchanged. Battery green, dead 0, `moved.js` 0 moved.
+    Mine by call: the 3.1rem cap (a three-line message now shows about two). **Knob:**
+    delete the `C2 (2026-12-04)` CSS block above `#log::-webkit-scrollbar`, or raise `--c2-log`.
 - **C3. Captains never reach the deep** (III.A.1). A PLAN.
   - Evidence: in the bots' 40 × 300 runs the deep and the abyss are reached 0%
     of the time (DAILY.md, 2026-12-01). Two of the four levels of play in the
