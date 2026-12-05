@@ -7348,6 +7348,17 @@ const BRIEFS = [
       and every one after it.</p>
       <p><b>Take her home and tap DOCK</b> to put it on the ledger.</p>` },
 
+  // C4 (2026-12-05, Night Shift). A captain who sails the Erebus down to 600 m has met the wall of
+  // the first hull and nothing has said what is behind it. The price is read from SUBS so the card
+  // cannot disagree with the yard. KNOB: delete this entry.
+  { id: 'rating', title: 'A deeper boat',
+    when: () => !state.foot && state.currentDepth >= 600 && activeSub().tier < 1,
+    body: `<p>The number under your depth is what this hull can stand. Past it she gives a little
+      on every move, and the yard cannot mend that.</p>
+      <p>The deep begins below it, and nearly everything worth carrying is down there. The way is a
+      <b>deeper boat</b>: the yard builds the ${SUBS.charon.name} for ${SUBS.charon.price} crates. <b>Come
+      home, bank what you haul and tap DOCK.</b> It is the first thing on the ledger worth saving for.</p>` },
+
   { id: 'floor', title: 'The floor opens',
     when: () => !state.foot && knownOpeningNear(),
     body: `<p>The shelf floor is not the sea floor. It is a lid, and it has holes in it —

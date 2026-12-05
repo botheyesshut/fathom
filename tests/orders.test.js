@@ -135,6 +135,8 @@ const scenarios = {
   harbour:  () => { const d = X.homeDock(); X.state.q = d.q; X.state.r = d.r; X.state.currentDepth = 0; },
   posting:  () => { X.state.berth = { q: 3, r: 3, d: 300, found: false }; },
   air:      () => { X.state.currentDepth = 240; },
+  // C4: the first hull's wall, met at 600 m.
+  rating:   () => { X.state.currentDepth = 600; },
   collect:  () => { X.state.cargo = 2; },
   ashore:   () => { X.state.foot = ashoreAt(); },
   keep:     () => { X.state.foot = ashoreAt(); X.state.base = null; },
@@ -183,6 +185,13 @@ for (const b of X.BRIEFS) {
 }
 check(unreachable.length === 0, 'every scripted briefing fires in its own situation',
   unreachable.length ? 'UNREACHABLE: ' + unreachable.join(', ') : (X.BRIEFS.length - 1) + ' reached');
+
+// C4: the rating card names the boat the yard really sells, at the price the yard really asks.
+{
+  const rc = X.BRIEFS.find(b => b.id === 'rating');
+  const ok = rc && /Charon/.test(text(rc)) && new RegExp('\\b20 crates').test(text(rc));
+  check(!!ok, 'the rating card names the deeper boat and her price', rc ? text(rc).slice(0, 120) : '(no card)');
+}
 
 // The sinkhole card, driven against the actual world rather than a faked flag.
 X.setTips(true); X.reset();

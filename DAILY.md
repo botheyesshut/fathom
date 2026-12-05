@@ -7,6 +7,43 @@ is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
+## 2026-12-05 — a captain at the first hull's wall is told what lies past it
+
+**Changed**
+- At 600 m in the Erebus a Standing Order, "A deeper boat", says the deep lies past this hull's rating
+  and that the yard builds the Charon for 20 crates. Bank, then DOCK. (C4, v42.)
+- Nothing else changed: no price, income or odds moved.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C4: the "rating" Standing Order | I.A, III.A.3; bots stop at the Erebus's 1500 m rating (median 840 m, 0% reach the deep), nothing names the boat that goes past it | delete the `id: 'rating'` entry in `BRIEFS` |
+
+**Broke** — nothing. Battery green on arrival and after; dead functions none; `moved.js` 0 moved.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | the new card | new game, dive the Erebus past 600 m | one card, readable, Understood on screen, also on its side |
+| 2 | the words | same | is "first thing on the ledger worth saving for" the right push? |
+| 3 | the yard | DOCK, with crates | Charon row at 20 crates, as the card says |
+
+**What the playtest found**
+- Browser run used the box's Chromium; `playwright install --with-deps` failed, as before. Not skipped. No controls past an edge, no console errors; 9 controls under 44 px at 869x285 (chart buttons, option toggles): cosmetic, still true.
+- **Bots stop at the Erebus's 1500 m rating; median max depth 840 m, 0% reach the deep, buy a boat or fit an upgrade; banked median 3 crates against the Charon's 20** — CONSTITUTION (III) — Verified
+  Evidence: `playtest.js 40 300`; `rated = min(deepTarget, safeDepth)` in `tests/playtest.js`   Impact: hurts. The wall is income (A3, yours); C4 only makes it a goal.
+- 33 of 40 captains survived; no invariant broken in 9,966 turns; no errors.
+- The new card was not seen on a screen: `browse.js` never dives to 600 m.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — C3 slice 3: show crates held against the Charon's price on the harbour board.
+
+---
+
+---
 ## 2026-12-04 — the sea map keeps a third of a short upright phone
 
 **Changed**

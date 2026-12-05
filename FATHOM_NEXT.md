@@ -870,6 +870,29 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
     a goal in sight, not a general economy buff (his 40-minute ruling).
   - Knob: per slice.
 
+  - **C3 slice 1 — MEASURED 2026-12-05 (Night Shift).** What stops a captain going down:
+    - Not air and not the bots' caution. `playtest.js` caps every captain at the hull's own rating
+      (`rated = min(deepTarget, safeDepth)`): the Erebus is rated 1500 m, the deep starts at 2400 m, which
+      is exactly the Charon's rating. Median max depth 840 m, deepest 1500 m, in 40 × 300.
+    - The way past the wall is a boat (Charon, 20 crates) or plates of pressure-hull. The bots bank a
+      median 3 crates in 300 turns and never buy a boat or fit an upgrade (0%). So the wall is income
+      (A3, Sean's) and nothing told them the wall was a goal.
+    - A human is no better placed: the game never says "the deep is past this hull, and here is the
+      boat that goes there" until the yard's list. Nothing is retuned here; the economy is A3.
+  - **C3 slice 2 = C4 below** (the reason to go down, put in sight).
+- **C4. "A deeper boat" — a Standing Order that makes the rating a goal** (I.A, III.A.3). **BUILT 2026-12-05 (Night Shift, v42).**
+  - Evidence: C3 slice 1. The depth readout prints the hull's rating but nothing says that the deep lies
+    beyond it, or what gets you there. No general buff: it only names the 20-crate boat the yard already sells.
+  - Done when: an Erebus captain who reaches 600 m is shown one card naming the rating, the deep beyond
+    it, the Charon and its price (read from `SUBS`, so it cannot drift), and the action (bank, DOCK).
+    `orders.test` reaches it; a card it never fires fails.
+  - Knob: delete the `{ id: 'rating' ...}` entry in `BRIEFS` (and its `rating:` scenario in `orders.test.js`).
+  - **Measured:** `orders.test` 19 checks; with the trigger broken to 60000 m it fails ("UNREACHABLE: rating"),
+    restored it passes; battery green, dead 0, `moved.js` 0 moved. NOT measured: the card on a screen at
+    600 m (`browse.js` never dives that far); it shares the Standing Order box that C1 pinned, and is
+    under the 640-character cap. Mine by call: the 600 m trigger, the words, firing only on tier-0 hulls.
+    Slice 3 if wanted: a harbour-board line showing crates held against the Charon's price.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the
