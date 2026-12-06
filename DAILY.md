@@ -7,6 +7,39 @@ is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
 ---
+## 2026-12-06 — the harbour ledger says how far the next boat is
+
+**Changed**
+- The Port's ledger has a second line: `NEXT BOAT  Charon · 20 crates · 17 to go`, or "you can buy her now". (C5, v43.)
+- Nothing else changed: no price, income or odds moved.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C5: the NEXT BOAT line on the Port ledger | I.A, III.A.1; bots bank a median 3 crates against 20 and nothing showed the gap (C3 slice 3) | make `nextBoatGoal` return `''` |
+
+**Broke** — nothing. Battery green on arrival and after; dead functions none; `moved.js` 0 moved.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | the new line | DOCK, then the Port | two lines of ledger, the count right, nothing clipped on your phone on its side |
+| 2 | the wording | same | does "N to go" push you to bank? |
+| 3 | the 600 m card (from C4, still unseen) | Erebus past 600 m | one card, Understood on screen |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install --with-deps` failed, as before). Not skipped. No controls past an edge, no console errors; map 34% at 360x640, 40% at 375x812; 9 controls under 44 px (chart buttons, option toggles): cosmetic, still true.
+- **Bots still never reach the deep, buy a boat or fit an upgrade; 0% on 20 content lines, median 3 crates banked** — CONSTITUTION (III) — Verified
+  Evidence: `playtest.js 40 300`   Impact: hurts. The wall is income (A3, yours).
+- No invariant broken in 9,966 turns; no errors. firsthour: deaths 0/40; the depth, crush, port, chart and jettison cards never fire in hour one (expected, the bot stays shallow).
+
+**Questions for Sean** — none.
+
+**Tomorrow** — C3 is shown to captains at both ends now; next, read what a human-paced run banks, or deepen the surface level (the bots meet 0 peoples besides Confluence).
+
+---
 ## 2026-12-05 — a captain at the first hull's wall is told what lies past it
 
 **Changed**

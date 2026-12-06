@@ -54,7 +54,7 @@ var __shown = [];
 var __origShow = showBrief;
 showBrief = function (b) { __shown.push(b.id); __origShow(b); };
 var __X = {
-  L: __L, shown: __shown, state, BRIEFS, closeBrief, homeDock: homeDock, huntStart: huntStart,
+  L: __L, shown: __shown, state, BRIEFS, nextBoatGoal, activeSub, closeBrief, homeDock: homeDock, huntStart: huntStart,
   tileAt: tileAt, reveal(q,r){ revealed.set(hexKey(q,r), new Set([0])); },   // Map<hexKey, Set<depth>>
   setTips(v){ tipsOn = v; },
   tick(){ ordersTick(); },
@@ -191,6 +191,16 @@ check(unreachable.length === 0, 'every scripted briefing fires in its own situat
   const rc = X.BRIEFS.find(b => b.id === 'rating');
   const ok = rc && /Charon/.test(text(rc)) && new RegExp('\\b20 crates').test(text(rc));
   check(!!ok, 'the rating card names the deeper boat and her price', rc ? text(rc).slice(0, 120) : '(no card)');
+}
+
+// C5: the harbour ledger shows crates held against the next hull's price, read from the yard's own table.
+{
+  X.reset();
+  X.state.cargoBanked = 3;
+  const g = X.nextBoatGoal();
+  check(/Charon/.test(g) && /20 crates/.test(g) && /17 to go/.test(g), 'the harbour ledger counts the crates to the next boat', JSON.stringify(g));
+  X.state.cargoBanked = 25;
+  check(/buy her now/.test(X.nextBoatGoal()), 'and says so when the crates are enough', JSON.stringify(X.nextBoatGoal()));
 }
 
 // The sinkhole card, driven against the actual world rather than a faked flag.

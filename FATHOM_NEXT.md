@@ -893,6 +893,15 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
     under the 640-character cap. Mine by call: the 600 m trigger, the words, firing only on tier-0 hulls.
     Slice 3 if wanted: a harbour-board line showing crates held against the Charon's price.
 
+- **C5. The harbour ledger counts crates to the next boat** (I.A, III.A.1). **BUILT 2026-12-06 (Night Shift, v43).**
+  - Evidence: C3/C4. Bots bank a median 3 crates against the Charon's 20 and the port showed only BANK.
+    No price, income or odds moved; it only reads `SUBS`.
+  - Done when: the Port ledger's second line reads `NEXT BOAT  Charon · 20 crates · N to go` (or "you can buy her
+    now"), and `orders.test` pins it. Measured: `orders.test` 21 checks (with the function broken, 3 FAIL); battery
+    green, dead 0, `moved.js` 0 moved. Opened the Port at 869x285 with 3 banked: two lines, inside the card, the list
+    still scrolls; 375x812 and 360x640 inside the viewport (geometry, not opened).
+  - Mine by call: the wording and the second line. **Knob:** make `nextBoatGoal` return `''`.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the
