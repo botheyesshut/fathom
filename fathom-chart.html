@@ -7315,6 +7315,13 @@ try { tipsOn = localStorage.getItem('fathom-tips') !== '0'; } catch (e) {}
 // tie-break for a turn where two become true at once.
 //
 // At most one per turn, and never over an open panel.
+function carriesTradeGoods() {
+  for (const k of Object.keys(state.items || {})) {
+    if (!itemCount(k)) continue;
+    for (const c of Object.keys(CULTURES)) if (buyMult(c, k) > 0) return true;
+  }
+  return false;
+}
 const BRIEFS = [
   { id: 'helm', title: 'The Erebus',
     when: () => true,
@@ -7371,6 +7378,19 @@ const BRIEFS = [
       <p>The deep begins below it, and nearly everything worth carrying is down there. The way is a
       <b>deeper boat</b>: the yard builds the ${SUBS.charon.name} for ${SUBS.charon.price} crates. <b>Come
       home, bank what you haul and tap DOCK.</b> It is the first thing on the ledger worth saving for.</p>` },
+
+  // C6 (2026-12-07, Night Shift). The bots never meet a second people or sell them a thing (0% on
+  // 'sold goods to a people'), and nothing tells a captain with goods in the hold that somebody
+  // below wants them. Fires once, only for a captain who holds something a people would buy and
+  // has charted no enclave yet. KNOB: delete this entry (and `carriesTradeGoods`).
+  { id: 'buyers', title: 'Somebody wants it',
+    when: () => !state.foot && state.currentDepth >= 120 && carriesTradeGoods()
+                && !(state.enclaves || []).some(e => visited.has(hexKey(e.q, e.r)) || revealed.has(hexKey(e.q, e.r))),
+    body: `<p>What is in your hold has a buyer. The peoples of the deep keep enclaves in the dark
+      water, and each wants different things; no two pay alike.</p>
+      <p>A glyph on the chart marks one once your ping has found it. <b>Steer into it</b> and the trade
+      opens: sell what they want, buy what you cannot find. Read their creed first. Not every people
+      is glad to see a hull.</p>` },
 
   { id: 'floor', title: 'The floor opens',
     when: () => !state.foot && knownOpeningNear(),

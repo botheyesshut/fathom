@@ -137,6 +137,8 @@ const scenarios = {
   air:      () => { X.state.currentDepth = 240; },
   // C4: the first hull's wall, met at 600 m.
   rating:   () => { X.state.currentDepth = 600; },
+  // C6: goods a people buys, deep enough, no enclave charted.
+  buyers:   () => { X.state.currentDepth = 240; X.state.enclaves = []; X.state.items = { idol: 1, ingot: 1, scrimshaw: 1, lens: 1, chime: 1 }; },
   collect:  () => { X.state.cargo = 2; },
   ashore:   () => { X.state.foot = ashoreAt(); },
   keep:     () => { X.state.foot = ashoreAt(); X.state.base = null; },
@@ -191,6 +193,15 @@ check(unreachable.length === 0, 'every scripted briefing fires in its own situat
   const rc = X.BRIEFS.find(b => b.id === 'rating');
   const ok = rc && /Charon/.test(text(rc)) && new RegExp('\\b20 crates').test(text(rc));
   check(!!ok, 'the rating card names the deeper boat and her price', rc ? text(rc).slice(0, 120) : '(no card)');
+}
+
+// C6: the buyers card must NOT fire for an empty hold, nor once an enclave is charted.
+{
+  const bc = X.BRIEFS.find(b => b.id === 'buyers');
+  X.reset(); scenarios.buyers(); X.state.items = {};
+  check(!!bc && !bc.when(), 'no buyers card for an empty hold');
+  scenarios.buyers(); X.state.enclaves = [{ id: 'e', q: X.state.q, r: X.state.r, culture: 'confluence' }]; X.reveal(X.state.q, X.state.r);
+  check(!bc.when(), 'no buyers card once an enclave is on the chart');
 }
 
 // C5: the harbour ledger shows crates held against the next hull's price, read from the yard's own table.

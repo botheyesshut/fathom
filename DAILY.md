@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-07 — a captain with goods aboard is told somebody below will buy them
+
+**Changed**
+- A new Standing Order, "Somebody wants it", fires once at 120 m or deeper for a captain holding goods a people would buy who has charted no enclave yet. It says to find a glyph by pinging and steer into it. (C6, v44.)
+- Nothing else changed: no price, income or odds moved.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C6: the "buyers" Standing Order | I.A, III.A.3; bots: 0% sold to a people, 0% met Dagon or Libertines | delete the `id: 'buyers'` entry in `BRIEFS` and `carriesTradeGoods` |
+
+**Broke** — nothing. Battery green on arrival and after; dead functions none; `moved.js` 0 moved.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | the new card | pick up a trade good, dive past 120 m | one card, Understood on screen on your phone on its side; do the words help or lecture? |
+| 2 | the 600 m card (C4, still unseen) | Erebus past 600 m | one card, Understood on screen |
+| 3 | the Port ledger (C5) | DOCK, then the Port | NEXT BOAT line, nothing clipped |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install --with-deps` failed again). Not skipped. No console errors or failed requests; map 34% at 360x640, 40% at 375x812; 6 controls under 44 px at desktop (chart and option buttons): cosmetic, still true. "Bestiary not on screen" is the button hidden until something is met: expected.
+- **Bots: 0% reach the deep, buy a boat, fire a torpedo, sell to a people; 5 of 36 items held** — CONSTITUTION (III) — Verified
+  Evidence: `playtest.js 40 300`   Impact: hurts. The wall is income (A3, yours).
+- No invariant broken in 9,962 turns; no errors thrown.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — read what a human-paced run banks, or open the new card on a screen at 869x285 (browse.js never holds goods at depth).
+
 ---
 ## 2026-12-06 — the harbour ledger says how far the next boat is
 

@@ -902,6 +902,17 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
     still scrolls; 375x812 and 360x640 inside the viewport (geometry, not opened).
   - Mine by call: the wording and the second line. **Knob:** make `nextBoatGoal` return `''`.
 
+- **C6. "Somebody wants it" — a Standing Order that says the peoples buy what is in the hold** (I.A, III.A.3). **BUILT 2026-12-07 (Night Shift, v44).**
+  - Evidence: `playtest.js 40 300`: 0% "sold goods to a people", 0% met Dagon or the Libertines, 5 of 36 items ever held;
+    nothing tells a captain with goods aboard that anybody below wants them. No price, income or odds moved.
+  - Fires once: at 120 m or deeper, not ashore, holding an item some people's `buyMult` pays for, with no enclave
+    yet on the chart (`carriesTradeGoods`). Says: the peoples want different things, a glyph marks one once pinged, steer into it.
+  - Measured: `orders.test` 23 checks; with `carriesTradeGoods` forced false it fails ("UNREACHABLE: buyers"), restored passes;
+    two negative checks (empty hold, enclave charted). Battery green, dead 0, `moved.js` 0 moved, `browse.js` phone and
+    sideways: 0 console errors, every card button on screen. NOT measured: the card itself on a screen (browse never holds goods
+    at depth); it shares the pinned Standing Order box and is under the 640-character cap.
+  - Mine by call: the trigger, the words. **Knob:** delete the `id: 'buyers'` entry in `BRIEFS` and `carriesTradeGoods`.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the
