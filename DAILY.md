@@ -6,6 +6,40 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-08 — the idle list's disabled-button contrast, measured
+
+**Changed**
+- Nothing a player would notice: no game code touched, no `sw.js` bump. D12 item 4 (disabled-button contrast) is measured and struck.
+
+**Calls I made** — none. Battery green, no BUG, no `SEAN:` line, every DECIDED item built; D12 (the idle list) said itself.
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| none | — | — |
+
+**Broke** — nothing. Battery green on arrival.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | the new card (C6) | pick up a trade good, dive past 120 m | one card, Understood on screen on your phone on its side |
+| 2 | the 600 m card (C4) | Erebus past 600 m | one card, Understood on screen |
+| 3 | the Port ledger (C5) | DOCK, then the Port | NEXT BOAT line, nothing clipped |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install --with-deps` failed). Not skipped. 0 console errors, 0 failed requests, no controls past an edge, nothing cut off; map 40% at 375x812, 34% at 360x640, 52% at desktop; 6 controls under 44 px at desktop (chart and option buttons): cosmetic, still true. Opened phone `08-more` and sideways `04-chart`: both read well.
+- **Disabled dive arrows read 2.47:1** — MOBILE — Verified
+  Evidence: probe on the page at 375x812 (was 1.69:1 before the 0.45 rule)   Impact: cosmetic, as designed.
+- **Bots: 0% reach the deep or abyss, buy a boat, fit an upgrade, fire a torpedo, or sell to a people; 5 of 36 items ever held; 3% meet a people (Confluence only)** — CONSTITUTION (III) — Verified
+  Evidence: `playtest.js 40 300`   Impact: hurts. The wall is income (A3, yours).
+- No invariant broken in 9,966 turns; no errors thrown. firsthour: deaths 0/40.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — D12 item 5 (does Jettison take two taps?), or a CALL on the surface level, where the bots meet one people only.
+
+---
 ## 2026-12-07 — a captain with goods aboard is told somebody below will buy them
 
 **Changed**
