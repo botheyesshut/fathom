@@ -700,7 +700,15 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
        reads 40% and does not.
      - My calls: the device's size and name (`small`). **Knob:** delete the `small`
        entry in `DEVICES` in `tests/browse.js`.
-  4. The `.btn:disabled` contrast, measured. B5 only read the rule.
+  4. ~~The `.btn:disabled` contrast, measured. B5 only read the rule.~~ **DONE 2026-12-08 (no game
+     code touched, so no `sw.js` bump).** Probe: the real page at 375x812 after DIVE, computed colour x
+     opacity over the ground, WCAG ratio.
+     - Fixed / still true: the dive arrows at the surface (`.btn.blocked`, opacity 0.45) read **2.47:1**
+       (was 1.69:1 at 0.3, per the rule's own comment): dim and present, as the rule intends. No
+       `button:disabled` is on screen in the main view; the chart's UNDO/CLEAR (0.4) are visible in
+       `tests/out/sideways/04-chart.png`. WCAG exempts disabled controls, so no change.
+     - Measured only against the page ground, not the sea chart behind the HUD. Probe was a scratch
+       script, not kept (no knob; nothing built).
   5. Does Jettison take two taps? Drive it (M1).
   6. The Hold's `useItem` refusals: drive one and see where the line lands, under
      the full-screen panel (M2).
