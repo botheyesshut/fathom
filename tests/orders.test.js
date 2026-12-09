@@ -54,7 +54,7 @@ var __shown = [];
 var __origShow = showBrief;
 showBrief = function (b) { __shown.push(b.id); __origShow(b); };
 var __X = {
-  L: __L, shown: __shown, state, BRIEFS, nextBoatGoal, activeSub, closeBrief, homeDock: homeDock, huntStart: huntStart,
+  L: __L, shown: __shown, state, BRIEFS, nextBoatGoal, CLAIM_COST, activeSub, closeBrief, homeDock: homeDock, huntStart: huntStart,
   tileAt: tileAt, reveal(q,r){ revealed.set(hexKey(q,r), new Set([0])); },   // Map<hexKey, Set<depth>>
   setTips(v){ tipsOn = v; },
   tick(){ ordersTick(); },
@@ -202,6 +202,14 @@ check(unreachable.length === 0, 'every scripted briefing fires in its own situat
   check(!!bc && !bc.when(), 'no buyers card for an empty hold');
   scenarios.buyers(); X.state.enclaves = [{ id: 'e', q: X.state.q, r: X.state.r, culture: 'confluence' }]; X.reveal(X.state.q, X.state.r);
   check(!bc.when(), 'no buyers card once an enclave is on the chart');
+}
+
+// C7: the "An address" card names the real claim price and the captain's own crates.
+{
+  const kc = X.BRIEFS.find(b => b.id === 'keep');
+  X.reset(); X.state.cargo = 2; X.state.cargoBanked = 5;
+  const t = text(kc);
+  check(new RegExp('\\b' + X.CLAIM_COST + ' crates').test(t) && /2 aboard/.test(t) && /5 banked/.test(t), 'the address card says the price and what you hold', t.slice(0, 200));
 }
 
 // C5: the harbour ledger shows crates held against the next hull's price, read from the yard's own table.

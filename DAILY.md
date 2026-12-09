@@ -6,6 +6,39 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-09 — the Standing Order about keeping a place now says what it costs
+
+**Changed**
+- The "An address" Standing Order (ashore, at a place you could claim) now says a station costs 6 crates, from the hold or the dock ledger, and how many you have aboard and banked. (C7, v45.)
+- Nothing else changed: no price, income or odds moved.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C7: the claim price on the "An address" card | I.A, III.A.1; bots: 0% claim a station though 28% go ashore; the card never named the cost | put the literal body back in the `id: 'keep'` entry of `BRIEFS` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0; `moved.js` 0 moved.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | the address card (C7) | go ashore at an empty deck or ruin | price and your crate count, Understood on screen on your phone on its side |
+| 2 | the new card (C6) | carry a trade good past 120 m | one card, Understood on screen |
+| 3 | the 600 m card (C4) | Erebus past 600 m | one card, Understood on screen |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install --with-deps` failed, so I used the box's). Not skipped. 0 console errors, 0 failed requests at all five sizes; no controls past an edge, no clipped text, every card button on screen; map 40% at 375x812, 34% at 360x640, 52% desktop. Controls under 44 px (chart and option buttons): cosmetic, still true. I read `browse.md` only and opened no screenshots tonight.
+- **Bots: 0% reach the deep or abyss, buy a boat, fit an upgrade, fire a torpedo, claim a station, or sell to a people; 5 of 36 items ever held** — CONSTITUTION (III) — Verified
+  Evidence: `playtest.js 40 300`   Impact: hurts. The wall is income (A3, yours).
+- No invariant broken in 9,966 turns; no errors thrown.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — D12 item 5 (does Jettison take two taps?), or a CALL on the surface level.
+
+---
 ## 2026-12-08 — the idle list's disabled-button contrast, measured
 
 **Changed**

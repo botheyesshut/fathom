@@ -7411,11 +7411,17 @@ const BRIEFS = [
 
   { id: 'keep', title: 'An address',
     when: () => !!state.foot && !state.base && canClaimHere(),
-    body: `<p>A place down here with nothing living in it can be <b>kept</b>.</p>
+    // C7 (2026-12-09, Night Shift): says the price, read from CLAIM_COST (a getter, because the
+    // const is declared far below this table). KNOB: put the old literal body back.
+    get body() {
+      return `<p>A place down here with nothing living in it can be <b>kept</b>.</p>
       <p>Claim it, and what you leave there is still there when you come back. The sea
       cannot take it from you the way it takes a hold. Somewhere quiet with one way in is
       worth more than somewhere rich on a crossroads.</p>
-      <p>It is the only address you will ever have.</p>` },
+      <p>It costs <b>${CLAIM_COST} crates</b> of plate and pumps, from the hold or the ledger at the dock.
+      You have ${(state.cargo || 0)} aboard and ${(state.cargoBanked || 0)} banked.</p>
+      <p>It is the only address you will ever have.</p>`;
+    } },
 
   { id: 'hunt', title: 'Hands in the water',
     when: () => !!state.hunt,

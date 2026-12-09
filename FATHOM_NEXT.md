@@ -921,6 +921,15 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
     at depth); it shares the pinned Standing Order box and is under the 640-character cap.
   - Mine by call: the trigger, the words. **Knob:** delete the `id: 'buyers'` entry in `BRIEFS` and `carriesTradeGoods`.
 
+- **C7. "An address" names its price** (I.A, III.A.1). **BUILT 2026-12-09 (Night Shift, v45).**
+  - Evidence: `playtest.js 40 300`: 0% claimed, held or stood in a station, though 28% entered a ruin on foot. The
+    Standing Order that explains keeping a place never said it costs crates (`CLAIM_COST`), so a captain learned it
+    from a refusal. No price moved; the card only reads the constant.
+  - Done when: the card reads "It costs 6 crates ... You have N aboard and M banked", pinned by `orders.test` (24 checks;
+    it fails on v44, passes on v45). Battery green, dead 0, `moved.js` 0 moved, card under the 640-character cap.
+    NOT measured: the card on a screen (`browse.js` never goes ashore); it shares the pinned Standing Order box (C1).
+  - Mine by call: the wording. **Knob:** put the literal body back in the `id: 'keep'` entry of `BRIEFS` (the getter).
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the
