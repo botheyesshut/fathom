@@ -709,9 +709,22 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
        `tests/out/sideways/04-chart.png`. WCAG exempts disabled controls, so no change.
      - Measured only against the page ground, not the sea chart behind the HUD. Probe was a scratch
        script, not kept (no knob; nothing built).
-  5. Does Jettison take two taps? Drive it (M1).
-  6. The Hold's `useItem` refusals: drive one and see where the line lands, under
-     the full-screen panel (M2).
+  5. ~~Does Jettison take two taps? Drive it (M1).~~ **DONE 2026-12-10 (no game code touched for this
+     one).** Probe: the real page at 375x812, an idol in the hold, Hold open. Tap 1: the button reads "Over
+     the side?" and the idol is still aboard (count 1). Tap 2: gone (count 0). Fixed: it takes two taps.
+     Measured only in Chromium; the 4-second disarm was not waited out. Scratch probe, not kept.
+  6. ~~The Hold's `useItem` refusals: drive one and see where the line lands, under
+     the full-screen panel (M2).~~ **BUG VERIFIED AND BUILT 2026-12-10 (Night Shift, v46).**
+     - Verified: at 375x812 and 869x285 a Patch Kit pressed at full hull logs "The hull is whole..." into
+       `#log`, and `elementFromPoint` on the log is the Hold panel itself: the refusal was written where no
+       one could read it, so the press looked like it did nothing (the BUTTONS persona's finding).
+     - Built: `holdNote` (set by `log()` for the `HOLD` and `FIT` echoes), shown in a new `#inv-note` line
+       under the Hold's title; cleared on open. Refusals and successes both show.
+     - Measured: `items.test` 2 new checks, both FAIL on v45, pass on v46. The real page: the panel's text
+       holds the line at both sizes; opened the 869x285 screenshot, the line sits between the title and the
+       list, inside the card. Fits (FIT echo) use the same path; not driven on a screen.
+     - My calls: the line's place and look (italic, lantern colour, one line). **Knob:** delete the
+       `inv-note` div, its CSS rule and the `holdNote` lines in `log()` / `renderInventory` / `openInventory`.
   7. Backdrop tap and Escape on the Hold and on Trade (M3).
   8. The touch targets in the Hold's `.act` column, measured (M9).
   9. Trade's "They will take" fold, driven (M10).

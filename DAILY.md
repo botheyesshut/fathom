@@ -6,6 +6,40 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-10 — a refusal in the Hold is now written where you can read it
+
+**Changed**
+- Press Use on a kit you cannot use (hull whole, tanks full, no one hurt) and the Hold now says why, in a line under its title. Before, the line was written to the log under the full-screen panel, and the press looked dead. Fitting something uses the same line. (D12 item 6, v46.)
+- D12 item 5 measured: Jettison does take two taps ("Over the side?" first). No code touched for that.
+- Nothing priced or tuned: `moved.js` 0 moved, 189 held.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| the Hold's own note line (look and place) | II.C, BUTTONS persona; at 375x812 and 869x285 the log under the Hold was covered by the panel (`elementFromPoint` hit the panel) | delete the `inv-note` div and rule, and the `holdNote` lines in `log()`, `renderInventory`, `openInventory` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | the Hold's note (new) | Hold, press Use on a Patch Kit with a whole hull | one italic line under "The Hold", inside the card, on your phone on its side |
+| 2 | the address card (C7) | go ashore at an empty deck or ruin | price and your crate count, Understood on screen |
+| 3 | the new card (C6) | carry a trade good past 120 m | one card, Understood on screen |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install --with-deps` was refused, cdn.playwright.dev blocked). Not skipped. 0 console errors, 0 failed requests; no control past an edge, no clipped text, every card button on screen; map 40% (375x812), 34% (360x640), 52% desktop. I read `browse.md` and opened only the Hold screenshot.
+- **The Hold's refusals were written under the Hold** — BUTTONS — Verified. Evidence: probe at 375x812 and 869x285. Fixed tonight.
+- **Bots: 0% reach the deep or abyss, buy a boat, fit an upgrade, claim a station or sell to a people; median 3 crates banked in 300 turns** — CONSTITUTION (III) — Verified. Evidence: `playtest.js 40 300`. Impact: hurts. The wall is income (A3, yours). Survived 83%; deaths 6 air, 1 hull.
+- First hour: 0 deaths in 40, 42% distinct lines. Controls under 44 px (chart and option buttons) still true, cosmetic.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — D12 item 7 (backdrop tap and Escape on the Hold and Trade), or a CALL on the surface level.
+
+---
 ## 2026-12-09 — the Standing Order about keeping a place now says what it costs
 
 **Changed**

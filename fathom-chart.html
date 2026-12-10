@@ -1484,6 +1484,11 @@
   }
   .inv-head .btn { flex: none; padding: 0.5rem 0.9rem; font-size: 0.62rem; }
   #inv-list { overflow-y: auto; padding: 0.4rem; -webkit-overflow-scrolling: touch; }
+  /* D12.6 (2026-12-10): what the hold just said. The log sits under this full-screen
+     panel, so a refusal ("The hull is whole") was written where no one could read it. */
+  #inv-note { padding: 0.5rem 1.1rem; font-size: 0.8rem; font-style: italic; color: var(--lantern);
+    border-bottom: 1px solid var(--sonar-dim); }
+  #inv-note:empty { display: none; }
   .inv-row {
     display: grid; grid-template-columns: 2rem 1fr auto; align-items: center; gap: 0.7rem;
     padding: 0.7rem 0.8rem; border-bottom: 1px solid rgba(94,184,154,0.08);
@@ -1612,6 +1617,7 @@
 <div id="inventory">
   <div class="inv-panel">
     <div class="inv-head"><span>The Hold</span><button class="btn" id="inv-close">Close</button></div>
+    <div id="inv-note" aria-live="polite"></div>
     <div id="inv-list"></div>
   </div>
 </div>
@@ -2834,6 +2840,10 @@ function holdTick() {
 
 // Cast a thing back into the sea — the only cure for a curse, and a fast way to
 // be rid of something a moment before it kills you.
+// D12.6: the Hold is a full-screen panel, so a line the log gets from a tap inside it
+// (HOLD or FIT) is mirrored here and shown at the top of the panel. `var`: log() can
+// run before this line is reached.
+var holdNote = '';
 function jettisonItem(key) {
   if (!itemCount(key)) return;
   const it = ITEMS[key];
@@ -2852,6 +2862,8 @@ function renderInventory() {
   const list = document.getElementById('inv-list');
   if (!list) return;
   const items = state.items || {};
+  const noteEl = document.getElementById('inv-note');
+  if (noteEl) noteEl.textContent = holdNote;
   const keys = Object.keys(items).filter(k => ITEMS[k] && items[k] > 0);
   if (keys.some(k => (ITEMS[k].props || []).some(x => x === 'cursed' || x === 'volatile'))) tip('jettison');
   keys.sort((a, b) => ITEM_ORDER.indexOf(ITEMS[a].kind) - ITEM_ORDER.indexOf(ITEMS[b].kind));
@@ -7758,7 +7770,7 @@ function openBestiary() { renderBestiary(); document.getElementById('bestiary').
 function closeBestiary() { document.getElementById('bestiary').classList.remove('show'); }
 
 
-function openInventory() { renderInventory(); document.getElementById('inventory').classList.add('show'); }
+function openInventory() { holdNote = ''; renderInventory(); document.getElementById('inventory').classList.add('show'); }
 function closeInventory() { document.getElementById('inventory').classList.remove('show'); }
 
 //--- TRADING with the peoples -------------------------------------------------
@@ -23330,6 +23342,7 @@ function log(text, cls, echo) {
     entry.appendChild(e);
   }
   entry.appendChild(document.createTextNode(text));
+  if (echo === 'HOLD' || echo === 'FIT') holdNote = text;   // D12.6: the Hold shows it too
 
   // Demote older entries
   for (const old of logEl.children) {

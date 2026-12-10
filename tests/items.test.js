@@ -118,6 +118,8 @@ try { vm.runInContext(script +
   '\nfunction __isWayIn(q,r){ tileAt(q,r); return isWayIn(q,r); }' +
   '\nfunction __revealedCount(){ var n=0; for (var e of revealed) n+=e[1].size; return n; }' +
   '\nfunction __cargo(){ return state.cargo; }' +
+  '\nfunction __holdNote(){ return holdNote; }' +
+  '\nfunction __clearHoldNote(){ holdNote = \'\'; }' +
   '\nfunction __creatureCount(){ return state.creatures.length; }' +
   '\nfunction __quarryCaches(){ return state.quarryCache || {}; }' +
   '\nfunction __kindOf(s,t){ return pickLeadKind(s,t); }' +
@@ -183,6 +185,13 @@ st.hull = 40; st.air = 100; st.stores = 30;
 const sub = sandbox.activeSub();
 sandbox.__give('patchkit', 1); sandbox.__use('patchkit');
 check(st.hull > 40 && st.hull <= sub.hull && !st.items.patchkit, 'a patch kit mends the hull and is spent', 'hull=' + st.hull);
+// D12.6 (2026-12-10): a refusal inside the Hold must reach the Hold's own panel; the log is under it.
+sandbox.__clearHoldNote(); st.hull = sub.hull;
+sandbox.__give('patchkit', 1); sandbox.__use('patchkit');
+check(/hull is whole/.test(String(sandbox.__holdNote())) && sandbox.__count('patchkit') === 1, 'a refused kit says so inside the Hold, and is kept', JSON.stringify(sandbox.__holdNote()));
+sandbox.__clearHoldNote(); st.hull = 40; sandbox.__use('patchkit');
+check(/patch in/.test(String(sandbox.__holdNote())), 'and a kit that works says so there too', JSON.stringify(sandbox.__holdNote()));
+st.items = {}; st.hull = 40;
 sandbox.__give('airflask', 1); const airBefore = st.air; sandbox.__use('airflask');
 check(st.air > airBefore, 'an air flask fills the tanks', airBefore + ' -> ' + st.air);
 sandbox.__give('rations', 1); sandbox.__use('rations');
