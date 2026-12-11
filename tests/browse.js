@@ -280,6 +280,20 @@ async function runDevice(browser, devName, base, outDir) {
     await step('more', press('#btn-more'));
     await step('hold', press('#btn-hold'));
     await step('hold-close', press('#inv-close'));
+    // D12 item 7: the Hold shuts on a tap outside the card, and on Escape. A step that errors fails the run's report.
+    const holdShown = () => page.evaluate(() => document.getElementById('inventory').classList.contains('show'));
+    await step('hold-backdrop', async () => {
+      await page.click('#btn-hold'); await page.waitForTimeout(200);
+      if (!(await holdShown())) return { skipped: 'the Hold did not open' };
+      await page.mouse.click(3, 3); await page.waitForTimeout(200);
+      if (await holdShown()) throw new Error('the Hold stayed open after a tap on its backdrop');
+    });
+    await step('hold-escape', async () => {
+      await page.click('#btn-hold'); await page.waitForTimeout(200);
+      if (!(await holdShown())) return { skipped: 'the Hold did not open' };
+      await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+      if (await holdShown()) throw new Error('the Hold stayed open after Escape');
+    });
     await step('muster', press('#btn-muster'));
     await step('muster-close', press('#muster-close'));
     await step('options', press('#btn-options'));

@@ -6,6 +6,40 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-11 — the Hold and Trade now shut on a tap outside the card, and on Escape
+
+**Changed**
+- Tap the dim area around the Hold or the Trade window and it closes; so does Escape on a keyboard. Before, only the Standing Order card did that. (D12 item 7, v47.)
+- Nothing priced or tuned: `moved.js` 0 moved, 189 held.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| Escape closes the topmost one only (Trade over the Hold) | II.A, M3; the old build left both open (the new browse steps threw on v46) | delete `wireHoldTradeExits` in `fathom-chart.html` and the two `hold-` steps in `tests/browse.js` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | backdrop tap (new) | open the Hold, tap the dark margin beside the card | it closes, and the back gesture afterwards still behaves |
+| 2 | Trade the same way | enter a people's place, tap the margin | it closes; Cast Off still works |
+| 3 | the Hold's note (D12.6) | press Use on a Patch Kit with a whole hull | one italic line under "The Hold" |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install --with-deps` failed here). Not skipped. Five widths: 0 console errors, 0 failed requests, no clipped text; map 40% (375x812), 34% (360x640), 52% desktop. I opened no screenshots tonight, so I make no claim about how it looks.
+- Bestiary button is hidden until you have met something, so browse reports it "not on screen" (by design).
+- **Bots: 0% reach the deep, buy a boat, fit an upgrade or sell to a people; median 3 crates banked in 300 turns** — CONSTITUTION (III) — Verified. Evidence: `playtest.js 40 300`. Wall is income (A3, yours). Survived 83%.
+- First hour: 0 deaths in 40, 42% distinct lines. Dead functions: 0.
+- Trade has no browser step (needs an enclave); I checked it with a scratch probe only.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — D12 item 8 (touch targets in the Hold's `.act` column), or a CALL on the surface level.
+
+---
 ## 2026-12-10 — a refusal in the Hold is now written where you can read it
 
 **Changed**

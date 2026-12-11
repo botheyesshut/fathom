@@ -725,7 +725,16 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
        list, inside the card. Fits (FIT echo) use the same path; not driven on a screen.
      - My calls: the line's place and look (italic, lantern colour, one line). **Knob:** delete the
        `inv-note` div, its CSS rule and the `holdNote` lines in `log()` / `renderInventory` / `openInventory`.
-  7. Backdrop tap and Escape on the Hold and on Trade (M3).
+  7. ~~Backdrop tap and Escape on the Hold and on Trade (M3).~~ **BUILT 2026-12-11 (Night Shift, v47).**
+     - Verified open: only the briefing card closed on a backdrop tap or Escape; the Hold and Trade did not.
+     - Built: `wireHoldTradeExits` beside the briefing's own handlers. Both go through the panel's close button,
+       so the history entry the back-button wiring pushed is given back the same way.
+     - Measured: `browse.js` has two new steps, `hold-backdrop` and `hold-escape`; they throw if the Hold stays
+       open. On v46 they threw ("stayed open"), on v47 they pass at phone and sideways. Trade (no enclave in the
+       browse run): scratch probe at 375x812 with a planted `openTrade` call, backdrop tap and Escape both close
+       it (the probe was not kept). Battery green, dead 0.
+     - My calls: Escape closes the top one only (Trade over the Hold). **Knob:** delete the `wireHoldTradeExits`
+       block and the two `hold-` steps in `tests/browse.js`.
   8. The touch targets in the Hold's `.act` column, measured (M9).
   9. Trade's "They will take" fold, driven (M10).
   10. The shot-turret against the hardened lock (`lock` 14 cr, `turret` 22 cr),

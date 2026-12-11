@@ -24515,6 +24515,24 @@ document.getElementById('brief').addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && briefOpen) closeBrief(); });
 
+// THE HOLD AND TRADE CLOSE ON THE BACKDROP AND ON ESCAPE (D12 item 7). Only the
+// briefing card did. Both go through the panel's own close button, so the
+// history entry that wirePanelHistory pushed is given back the same way.
+(function wireHoldTradeExits() {
+  const HT = [['trade', 'trade-close'], ['inventory', 'inv-close']];   // topmost first
+  for (const [id, btn] of HT) {
+    document.getElementById(id).addEventListener('click', (e) => {
+      if (e.target && e.target.id === id) document.getElementById(btn).click();   // the backdrop, not the card
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || briefOpen) return;
+    for (const [id, btn] of HT) {
+      if (document.getElementById(id).classList.contains('show')) { document.getElementById(btn).click(); return; }
+    }
+  });
+})();
+
 // The picture names itself when you ask it to. Bound here with the rest, after
 // the panel-history wrapper has finished replacing globals.
 (function () {
