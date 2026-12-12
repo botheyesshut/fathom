@@ -735,7 +735,16 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
        it (the probe was not kept). Battery green, dead 0.
      - My calls: Escape closes the top one only (Trade over the Hold). **Knob:** delete the `wireHoldTradeExits`
        block and the two `hold-` steps in `tests/browse.js`.
-  8. The touch targets in the Hold's `.act` column, measured (M9).
+  8. ~~The touch targets in the Hold's `.act` column, measured (M9).~~ **BUILT 2026-12-12 (Night Shift, v48).**
+     - Verified: scratch probe (real page, six items aboard, Hold open) at 375x812, 360x640, 869x285 and
+       812x375: every Use / Jettison / "a light" / "worth" button was 40 px tall (47-85 wide). Floor is 44.
+       Trade's Buy buttons share the class.
+     - Built: `.inv-row .act` `min-height: var(--act-h, 44px)`. Probe after: 44 px tall at all four sizes.
+     - Measured: `items.test` 1 new check, FAILS on v47 (40 px), passes on v48. Battery green, dead 0,
+       `moved.js` 0 moved, 189 held; `browse.js` at five widths: 0 console errors, no control past the edge,
+       map 40/34/100/100/52%. Rows grow 4 px; I did not open a screenshot of the taller Hold.
+     - My calls: 44 px (the floor the instruments use). **Knob:** set `--act-h` (or the `min-height` fallback) back to 40px.
+     - Still true, not touched: `.prow-b` (the Port's buttons) are also 40 px, and the chart's UNDO/CLEAR/GO 36-40 px.
   9. Trade's "They will take" fold, driven (M10).
   10. The shot-turret against the hardened lock (`lock` 14 cr, `turret` 22 cr),
       and dig threat per tile, measured (E11).

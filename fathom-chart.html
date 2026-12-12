@@ -1504,7 +1504,7 @@
     padding: 0.5rem 0.7rem; border-radius: 2px; cursor: pointer; white-space: nowrap;
     /* M9: these resolved to ~28px tall — below every touch-target floor, on the
        buttons that spend your crates and throw cargo over the side. */
-    min-height: 40px; min-width: 44px;
+    min-height: var(--act-h, 44px); min-width: 44px;  /* D12.8 (2026-12-12): 44, the floor; the knob is --act-h */
   }
   .inv-row .act:active { background: rgba(94,184,154,0.14); }
   .inv-row .act.none { border-color: rgba(94,184,154,0.12); color: #4a5c5a; cursor: default; }

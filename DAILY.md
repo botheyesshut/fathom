@@ -6,6 +6,39 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-12 — the Hold's and Trade's buttons are now 44 px tall, the touch floor
+
+**Changed**
+- Use, Jettison and Buy in the Hold and Trade were 40 px tall; they are 44. Rows grow 4 px. (D12 item 8, v48.)
+- Nothing priced or tuned: `moved.js` 0 moved, 189 held.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| 44 px, not larger | II.A; probe at four sizes read 40 px on every `.act` | `--act-h` in `.inv-row .act` (set back to 40px) |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | the taller buttons | open the Hold with a few items on your phone | Use and Jettison easy to hit, rows not crowded |
+| 2 | Trade the same way | enter a people's place, open Trade | Buy buttons the same height |
+| 3 | the harbour Port buttons | dock, open the Port | still 40 px and a little small (not changed; say if you want them 44) |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install --with-deps` was refused: cdn.playwright.dev blocked). Not skipped. Five widths: 0 console errors, 0 failed requests, no clipped text, no control past the right edge; map 40% (375x812), 34% (360x640), 52% desktop. I opened no screenshots tonight, so I claim nothing about how it looks.
+- Bestiary button is hidden until you have met something, so browse reports it "not on screen" (by design).
+- **Bots: 0% reach the deep, buy a boat, fit an upgrade, fire a torpedo or sell to a people; 5 of 36 items ever held** — CONSTITUTION (III) — Verified. Evidence: `playtest.js 40 300`. Wall is income (A3, yours); no invariant violated in 9966 turns.
+- Still under 44 px: the chart's UNDO/CLEAR/GO (36-40), `.prow-b` Port buttons (40), option toggles (40) — cosmetic, Verified (`browse.md`).
+
+**Questions for Sean** — none.
+
+**Tomorrow** — D12 item 9 (Trade's "They will take" fold, driven), or a CALL on the surface level.
+
+---
 ## 2026-12-11 — the Hold and Trade now shut on a tap outside the card, and on Escape
 
 **Changed**

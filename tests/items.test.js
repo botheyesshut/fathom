@@ -1535,5 +1535,12 @@ check(r.leads.length === 1 && r.leads[0].tier === 2, 'the trail you were followi
                 : caveScenes.map(sc => (sandbox.__cap(sc) || '').length).join('/') + ' chars');
 }
 
+// D12.8: the Hold's and Trade's buttons are .inv-row .act. They resolved to 40 px
+// tall; the floor is 44. Source-level (jsdom has no layout), so it reads the rule.
+{
+  const m = html.match(/\.inv-row \.act \{[^}]*?min-height:\s*(?:var\(--act-h,\s*)?(\d+)px/);
+  check(m && +m[1] >= 44, 'the Hold\'s .act buttons are at least 44 px tall', m ? m[1] + ' px' : 'rule not found');
+}
+
 console.log(failures === 0 ? '\nALL ITEM CHECKS PASSED' : '\n' + failures + ' CHECK(S) FAILED');
 process.exit(failures === 0 ? 0 : 1);
