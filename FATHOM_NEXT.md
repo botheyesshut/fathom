@@ -745,7 +745,23 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
        map 40/34/100/100/52%. Rows grow 4 px; I did not open a screenshot of the taller Hold.
      - My calls: 44 px (the floor the instruments use). **Knob:** set `--act-h` (or the `min-height` fallback) back to 40px.
      - Still true, not touched: `.prow-b` (the Port's buttons) are also 40 px, and the chart's UNDO/CLEAR/GO 36-40 px.
-  9. Trade's "They will take" fold, driven (M10).
+  9. ~~Trade's "They will take" fold, driven (M10).~~ **BUG VERIFIED AND BUILT 2026-12-13 (Night Shift, v49).**
+     - Verified: `browse.js` has a new `trade` / `trade-fold` pair (a mariners city planted, two items aboard,
+       `openTrade`, scroll "They will take" into view). At 869x285 (Sean's own phone) the goods scroller was **48 px**
+       tall: the title, the creed and the crate count took the rest, so the goods showed one row at a time
+       (opened `tests/out/sideways/13-trade.png`). 812x375 was 122 px. The new step THREW on v48 at sideways
+       (Sell button off screen after scrolling to it).
+     - Built: a short-landscape block after `.trade-sect`: panel 97vh, head/crates compact, creed two lines
+       (clamped), header parts `flex: none`. Phone and desktop untouched.
+     - Measured: scroller 154 px at 869x285 (was 48), 242 at 812x375 (was 122); 389 / 248 / 470 at the other
+       three, unchanged. Sell button 44 px everywhere, Cast Off on screen. Opened the 869x285 screenshot: creed
+       two lines, "They will sell" and a row visible. Battery green, dead 0, `moved.js` 0 moved, 189 held.
+     - Where it is: the fold itself holds (sells are reachable by scrolling at all five sizes); the fault was
+       the window, not the fold.
+     - My calls: the creed keeps two lines (an ellipsis, not the full text, on a short screen; the full creed
+       shows upright and on desktop). **Knob:** delete the `TRADE ON A PHONE ON ITS SIDE (D12.9)` media block.
+     - Not touched: the Port panel (`.prow`) and the Bestiary share the short-screen problem only if measured;
+       not measured tonight.
   10. The shot-turret against the hardened lock (`lock` 14 cr, `turret` 22 cr),
       and dig threat per tile, measured (E11).
   11. The reachable-hex stroke (0.8 / 0.55 alpha) against the water, measured (M10).

@@ -294,6 +294,41 @@ async function runDevice(browser, devName, base, outDir) {
       await page.keyboard.press('Escape'); await page.waitForTimeout(200);
       if (await holdShown()) throw new Error('the Hold stayed open after Escape');
     });
+    // D12 item 9: Trade's "They will take" fold, driven. A city of the mariners is opened with goods aboard
+    // (a plant, like the boat's); the sell section and its first Sell button must be reachable by scrolling
+    // #trade-scroll, and on screen once scrolled. A step that errors fails the run's report.
+    await step('trade', async () => {
+      const r = await page.evaluate(() => {
+        try {
+          state.items = Object.assign({}, state.items, { airflask: 2, logbook: 1 });
+          openTrade({ id: 'browse-city', culture: 'mariners', q: state.q, r: state.r, depth: 0, city: true, name: 'Kittiwake Reach' });
+          return null;
+        } catch (e) { return 'threw: ' + String(e && e.message || e).slice(0, 120); }
+      });
+      if (r) return { skipped: 'trade not opened: ' + r };
+    });
+    await step('trade-fold', async () => {
+      const m = await page.evaluate(() => {
+        const sc = document.getElementById('trade-scroll'), vp = { w: innerWidth, h: innerHeight };
+        const head = Array.from(sc.querySelectorAll('.trade-sect')).find(e => /They will take/.test(e.textContent));
+        if (!head) return { err: 'no "They will take" heading' };
+        const btn = sc.querySelector('[data-sell], [data-sellrelic], [data-sellbody]');
+        const before = head.getBoundingClientRect().top;
+        head.scrollIntoView({ block: 'start' });
+        const sr = sc.getBoundingClientRect(), hr = head.getBoundingClientRect(), br = btn ? btn.getBoundingClientRect() : null;
+        return { vp, before: Math.round(before), scrollable: sc.scrollHeight > sc.clientHeight, scrollerH: Math.round(sr.height),
+          headInside: hr.top >= sr.top - 1 && hr.bottom <= sr.bottom + 1,
+          btn: br ? { h: Math.round(br.height), inside: br.top >= 0 && br.bottom <= vp.h && br.right <= vp.w } : null,
+          closeOn: (() => { const c = document.getElementById('trade-close').getBoundingClientRect(); return c.top >= 0 && c.bottom <= vp.h; })() };
+      });
+      if (m.err) throw new Error(m.err);
+      if (!m.headInside) throw new Error('"They will take" cannot be scrolled into view: ' + JSON.stringify(m));
+      if (!m.btn) throw new Error('nothing to sell was drawn under "They will take": ' + JSON.stringify(m));
+      if (!m.btn.inside) throw new Error('the Sell button is off screen after scrolling to it: ' + JSON.stringify(m));
+      if (!m.closeOn) throw new Error('Cast Off is off screen with Trade open: ' + JSON.stringify(m));
+      console.log('  trade fold (' + m.vp.w + 'x' + m.vp.h + '): scroller ' + m.scrollerH + ' px, sells ' + (m.scrollable ? 'below the fold, reachable by scrolling' : 'on screen without scrolling') + ', Sell button ' + m.btn.h + ' px');
+    });
+    await step('trade-close', press('#trade-close'));
     await step('muster', press('#btn-muster'));
     await step('muster-close', press('#muster-close'));
     await step('options', press('#btn-options'));

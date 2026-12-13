@@ -6,6 +6,39 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-13 — Trade on a phone on its side now shows its goods, not just a header
+
+**Changed**
+- Trade on your phone sideways (869×285) showed one row of goods at a time: the header ate the window (48 px left). Now 154 px; 812×375 went 122 → 242. The creed keeps two lines there. (D12 item 9, v49.)
+- Nothing priced or tuned: `moved.js` 0 moved, 189 held.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| creed clamped to two lines on a short landscape screen | II.A; `tests/out/sideways/13-trade.png` before: header filled the card | delete the `TRADE ON A PHONE ON ITS SIDE (D12.9)` media block in `fathom-chart.html` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Trade sideways (new) | phone on its side, enter a people's place, open Trade | creed, crates, a few rows of goods, Cast Off; scroll reaches "They will take" |
+| 2 | Trade upright | same, upright | looks as before |
+| 3 | the Port's buttons | dock, open the Port | still 40 px (not changed; say if you want 44) |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install --with-deps` refused: cdn.playwright.dev blocked). Not skipped. Five widths: 0 console errors, 0 failed requests, no clipped text, no control past the right edge; map 40% (375×812), 34% (360×640), 52% desktop.
+- **Trade at 869×285 left 48 px for the goods** — MOBILE — Verified. Evidence: `13-trade.png` and the new `trade-fold` step, which threw on v48. Fixed tonight.
+- **Bots: 0% reach the deep, buy a boat, fit an upgrade, fire a torpedo or sell to a people; 5 of 36 items ever held** — CONSTITUTION (III) — Verified (`playtest.js 40 300`). Wall is income (A3, yours). No invariant violated in 9962 turns. First hour: 0 deaths in 40, 42% distinct lines. Dead functions 0.
+- Still under 44 px: chart UNDO/CLEAR/GO and zoom (36-40), Port buttons (40), option toggles (40) — cosmetic, Verified (`browse.md`).
+
+**Questions for Sean** — none.
+
+**Tomorrow** — D12 item 10 (the shot-turret against the hardened lock, measured), or a CALL on the surface level.
+
+---
 ## 2026-12-12 — the Hold's and Trade's buttons are now 44 px tall, the touch floor
 
 **Changed**

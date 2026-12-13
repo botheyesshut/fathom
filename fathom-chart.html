@@ -1267,6 +1267,20 @@
     font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
     color: #6d8a88; padding: 0.9rem 0.6rem 0.4rem;
   }
+  /* TRADE ON A PHONE ON ITS SIDE (D12.9, 2026-12-13). At 869x285 the title, the creed and the
+     crate count took all but 48 px of the window, so the goods were one row at a time. The
+     header shrinks (the creed keeps two lines) and the panel takes the screen; the goods get
+     the rest. Knob: delete this block. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    #trade { padding: 0.3rem; }
+    #trade .inv-panel { max-height: 97vh; }
+    #trade .inv-head, #trade #trade-creed, #trade #trade-crates { flex: none; }
+    #trade .inv-head { padding: 0.3rem 0.8rem; font-size: 1.15rem; }
+    #trade #trade-creed { padding: 0.25rem 0.8rem 0; margin-bottom: 0.3rem; font-size: 0.82rem; line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #trade #trade-crates { padding: 0.25rem 0.8rem; }
+    #trade .trade-sect { padding: 0.5rem 0.6rem 0.25rem; }
+  }
 
   /* The sea chart. Ink on wet paper — deliberately NOT the phosphor palette of
      the periscope view, because it is a different object: a thing you keep. */
