@@ -197,5 +197,28 @@ check(X.placeWord('hull') === 'deck', 'a sunken submarine has decks, because it 
 check(X.placeWord('cave') !== 'deck' && X.placeWord('ruin') !== 'deck' && X.placeWord('beach') !== 'deck',
   'and nothing else does', words.join('  '));
 
+//--- 8. THE LADDER IS PRICED EVENLY (D12 item 10, measured) ------------------
+// `nextWork` hands out the works in table order, so a station climbs a fixed
+// ladder per face and the captain never picks a rung (that is a decision the
+// game does not yet offer; see the CALLS list). What the prices can still get
+// wrong is a rung that is a trap: a lot of crates for very little hold.
+// Measured 2026-12-14, hold per crate: sea baffles .50, barrage .38, mines .40,
+// lock .36, turret .36 (all five within 1.4x); workings grille .50, choke .42,
+// drone .25, watch .42 (drone is the dear one, 2.0x). The lock (14 cr) and the
+// turret (22 cr) are not traps. This pins the shape so a retune that makes one
+// shows here, and the numbers are in the message for the eye.
+console.log('\n--- 8. NO RUNG OF THE LADDER IS A TRAP ---');
+{
+  const eff = w => w.hold / w.cost;
+  const faces = { sea: X.WORKS.filter(w => w.face === 'sea' || w.face === 'both'),
+                  cave: X.WORKS.filter(w => w.face === 'cave' || w.face === 'both') };
+  for (const f of ['sea', 'cave']) {
+    const es = faces[f].map(eff), lo = Math.min.apply(null, es), hi = Math.max.apply(null, es);
+    check(lo >= 0.2 && hi / lo <= 2.5,
+      f + ' ladder: no rung costs more than 2.5x another per point held, none under 0.2 a crate',
+      faces[f].map(w => w.key + ' ' + eff(w).toFixed(2)).join(', '));
+  }
+}
+
 console.log('\n' + (fail === 0 ? 'THE WORKS HOLD — ' + ok + ' checks' : fail + ' FAILED of ' + (ok + fail)));
 process.exit(fail === 0 ? 0 : 1);

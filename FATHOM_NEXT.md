@@ -762,8 +762,18 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
        shows upright and on desktop). **Knob:** delete the `TRADE ON A PHONE ON ITS SIDE (D12.9)` media block.
      - Not touched: the Port panel (`.prow`) and the Bestiary share the short-screen problem only if measured;
        not measured tonight.
-  10. The shot-turret against the hardened lock (`lock` 14 cr, `turret` 22 cr),
-      and dig threat per tile, measured (E11).
+  10. ~~The shot-turret against the hardened lock (`lock` 14 cr, `turret` 22 cr),
+      and dig threat per tile, measured (E11).~~ **HALF DONE 2026-12-14 (Night Shift; no game code touched, so no `sw.js` bump): the prices are measured, dig threat per tile is not.**
+      - Measured (hold per crate): sea ladder baffles .50, barrage .38, mines .40, lock .36, turret .36 (all within 1.4x);
+        workings grille .50, choke .42, drone .25, watch .42. Neither the lock nor the turret is a trap. `works.test` §8 pins it
+        (20 checks; with the turret's hold broken 8 → 3 it fails at .14, restored it passes).
+      - Found on the way: `nextWork` hands the works out in table order, so a station climbs a fixed ladder per face and the captain
+        never chooses a rung. A siege is power 5 + round(depth/900) + 0..3, a breach crawls at its floor once hold ≥ power; the
+        cheapest way to hold power 10 is baffles + barrage + mines (22 cr), and the lock and turret only matter below ~2000 m. The
+        prices are not a decision because the order is not. Not touched tonight: it is a mechanic (III.A.2), a CALL for a night with
+        a UI slice to spare (**C8** below).
+      - STILL OPEN: dig threat per tile (`digHolesThrough`) was not measured.
+      - My calls: none that change the game. **Knob:** delete `works.test` §8.
   11. The reachable-hex stroke (0.8 / 0.55 alpha) against the water, measured (M10).
   12. The 3% hole: the sea-going bot sets foot anywhere in 3% of runs, so almost
       nothing on foot is ever played. A persona that goes ashore, or `delve.js`
@@ -976,6 +986,15 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
     it fails on v44, passes on v45). Battery green, dead 0, `moved.js` 0 moved, card under the 640-character cap.
     NOT measured: the card on a screen (`browse.js` never goes ashore); it shares the pinned Standing Order box (C1).
   - Mine by call: the wording. **Knob:** put the literal body back in the `id: 'keep'` entry of `BRIEFS` (the getter).
+
+- **C8. A station's works are a ladder, not a choice** (III.A.1–2). OPEN, written 2026-12-14, not built.
+  - Evidence: `nextWork` returns the first unbought work in table order; D12 item 10 measured the prices as even, so the
+    only thing left to decide at a station is *whether* to buy the next rung. The base level is the Civilization/TradeWars
+    level of the Constitution.
+  - Slice 1: Fortify names the next two rungs (or all of a face's), and the captain picks; the ladder order stays the default
+    so nothing in a save changes. Slice 2 (if wanted): a rung that suits a kind of siege (the hull's own enemy: eel, lurker, hulk).
+  - Done when: a station can hold the same power by two different routes, `works.test` shows both, and `save.test` is green.
+  - Knob: the picker's block; `nextWork` stays the fallback.
 
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 

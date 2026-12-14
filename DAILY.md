@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-14 — the station's prices were measured: no rung of the ladder is a trap, but the captain never picks one
+
+**Changed**
+- Nothing a player will notice. No game code touched, so no `sw.js` bump. (D12 item 10, half: the shot-turret and hardened lock prices.)
+- `works.test` §8 now pins the price list: hold per crate is within 1.4x across the sea works, and the lock and turret are fair buys.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| none that change the game; one new CALL written, not built (C8, works as a choice) | III.A.2; `nextWork` hands out the works in table order, so the captain never picks a rung | delete `works.test` §8; C8 is only a queue entry |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | the base's Fortify button | a station you hold, Fortify | it offers one rung only; would you want to choose between two? (C8) |
+| 2 | Standing Order after 600 m | dive an Erebus past 600 m | the "deeper boat" card on screen (never driven by a browser) |
+| 3 | the Port ledger's NEXT BOAT line | dock with a few crates | reads sensibly on your phone sideways |
+
+**What the playtest found**
+- Browser run used the box's Chromium (not skipped). Five widths: 0 console errors, 0 failed requests, no clipped text, nothing past the right edge; map 40% (375×812), 34% (360×640), 52% desktop. Bestiary step could not be taken (button not on screen at the start; as before).
+- **Bots: 0% reach the deep or the abyss; median 3 crates banked in 300 turns; no invariant violated in 9966 turns** — CONSTITUTION (III) — Verified (`playtest.js 40 300`). Wall is income (A3, yours). Deaths: air 15%, hull 3%.
+- **Works are a fixed ladder** — CONSTITUTION (III) — Verified (source `nextWork`, `works.test` §8). Impact: hurts (a base level with no decision). Queued as C8.
+- Still under 44 px: chart UNDO/CLEAR/GO and zoom (36-40), option toggles (40): cosmetic. Dead functions 0.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — D12 item 10's other half (dig threat per tile), or C8 slice 1.
+
 ## 2026-12-13 — Trade on a phone on its side now shows its goods, not just a header
 
 **Changed**
