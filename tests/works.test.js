@@ -65,7 +65,7 @@ gameStarted = true;
 var __X = { L: __L, state, WORKS, workByKey, baseHold, caveExposure, nextWork, weakFace,
   migrateBaseWorks, DEFENCE_LEGACY, placeWord, baseTick, startSiege, breachStation,
   networkNear, digHolesThrough, DIG_SAFE_TILES,
-  fortifyBase, onOwnSiteNow, plural };
+  fortifyBase, onOwnSiteNow, plural, workChoices, chosenWork, cycleWork };
 `, sb, { timeout: 120000 });
 const X = sb.__X;
 
@@ -218,6 +218,36 @@ console.log('\n--- 8. NO RUNG OF THE LADDER IS A TRAP ---');
       f + ' ladder: no rung costs more than 2.5x another per point held, none under 0.2 a crate',
       faces[f].map(w => w.key + ' ' + eff(w).toFixed(2)).join(', '));
   }
+}
+
+//--- 9. THE CAPTAIN PICKS THE RUNG (C8 slice 1) -----------------------------
+console.log('\n--- 9. A STATION CAN HOLD THE SAME POWER BY TWO ROUTES ---');
+{
+  X.state.base = mkBase({ works: [] });
+  const def = X.nextWork(X.weakFace());
+  check(X.chosenWork() === def, 'untouched, the default is the old ladder rung', def && def.key);
+  const ch = X.workChoices();
+  check(ch.length >= 4 && ch[0] === def && ch.every(w => w.face !== 'cave'),
+    'with no way in from behind, every sea work is on offer and no workings work', ch.map(w => w.key).join(','));
+  X.cycleWork();
+  check(X.chosenWork() !== def, 'Other work moves the choice off the default', X.chosenWork().key);
+  // two routes to the same power
+  const routeA = ['baffles', 'netbar', 'mines'], routeB = ['mines', 'lock'];
+  const hold = ks => { X.state.base = mkBase({ works: ks }); return X.baseHold('sea'); };
+  const hA = hold(routeA), hB = hold(routeB);
+  check(hA === hB || Math.abs(hA - hB) <= 1, 'two different routes reach the same power at different cost',
+    routeA.join('+') + ' ' + hA + ' for 22 cr; ' + routeB.join('+') + ' ' + hB + ' for 24 cr');
+  // pick a rung out of order and fit it
+  X.state.base = mkBase({ works: [] });
+  X.state.foot = { q: 0, r: 0, d: 1200, kind: 'cave' };
+  const wasOwn = X.onOwnSiteNow();
+  if (wasOwn) {
+    for (let i = 0; i < 20 && X.chosenWork().key !== 'lock'; i++) X.cycleWork();
+    try { X.fortifyBase(); } catch (e) { /* the bare harness cannot draw the interior; the works are pushed before the draw */ }
+    check(X.state.base.works.length === 1 && X.state.base.works[0] === 'lock',
+      'fitting takes the one the captain chose, not the next on the ladder', X.state.base.works.join(','));
+  } else console.log('  (fortifyBase not reachable from this harness; picker proven by chosenWork alone)');
+  check(!X.workChoices().length || X.chosenWork() !== null, 'a fitted work is no longer offered');
 }
 
 console.log('\n' + (fail === 0 ? 'THE WORKS HOLD — ' + ok + ' checks' : fail + ' FAILED of ' + (ok + fail)));

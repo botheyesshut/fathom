@@ -6,6 +6,37 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-15 — a station's captain now chooses which work to bolt on, not just the next rung
+
+**Changed**
+- At a station you hold, a new "Other work" button sits beside Fortify and walks every work you could fit; Fortify fits the one shown. (C8 slice 1, v50.)
+- Left alone it offers the same rung as before, so no save and no price moved (`moved.js` 0 moved, 189 held).
+- Two routes now reach the same sea hold of 10: baffles + barrage + mines (22 cr) or mines + lock (24 cr).
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| "Other work" picker (C8 slice 1) | III.A.2; the works were a fixed ladder (2026-12-14 playtest) | make `workChoices` return only its default, or delete `btn-fortify-other` and `cycleWork` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Other work (new) | a station you hold, with crates stowed | button appears beside Fortify; each tap changes the label and tooltip; Fortify fits that one |
+| 2 | Both buttons sideways | same, phone on its side (869×285) | both on screen, neither pushed off (never driven ashore by a browser) |
+| 3 | Workings works appear late | dig until a cut meets the caves | grille and spoil-choke join the list only then |
+
+**What the playtest found**
+- Browser run used the box's Chromium (not skipped); `playwright install` was refused (cdn blocked), expected. Five widths: 0 console errors, 0 failed requests, no clipped text, nothing past an edge; map 52% desktop, 34% at 360×640. Bestiary step still cannot be taken. Still under 44 px: chart UNDO/CLEAR/GO and option toggles (40): cosmetic.
+- Bots (40 × 300): 0% reach the deep or abyss, 0% buy a boat; invariants held over 9966 turns. Wall is income (A3, yours). Nothing new.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — D12 item 10's other half (dig threat per tile), or C8 slice 2.
+
 ## 2026-12-14 — the station's prices were measured: no rung of the ladder is a trap, but the captain never picks one
 
 **Changed**

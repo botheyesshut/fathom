@@ -987,7 +987,7 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
     NOT measured: the card on a screen (`browse.js` never goes ashore); it shares the pinned Standing Order box (C1).
   - Mine by call: the wording. **Knob:** put the literal body back in the `id: 'keep'` entry of `BRIEFS` (the getter).
 
-- **C8. A station's works are a ladder, not a choice** (III.A.1–2). OPEN, written 2026-12-14, not built.
+- **C8. A station's works are a ladder, not a choice** (III.A.1–2). **SLICE 1 BUILT 2026-12-15 (Night Shift, v50); slice 2 open.**
   - Evidence: `nextWork` returns the first unbought work in table order; D12 item 10 measured the prices as even, so the
     only thing left to decide at a station is *whether* to buy the next rung. The base level is the Civilization/TradeWars
     level of the Constitution.
@@ -995,6 +995,15 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
     so nothing in a save changes. Slice 2 (if wanted): a rung that suits a kind of siege (the hull's own enemy: eel, lurker, hulk).
   - Done when: a station can hold the same power by two different routes, `works.test` shows both, and `save.test` is green.
   - Knob: the picker's block; `nextWork` stays the fallback.
+  - **Slice 1 BUILT 2026-12-15 (v50).** A second button, "Other work", beside Fortify walks every unfitted work that has somewhere
+    to go (workings works only once a cut has met the caves); Fortify fits the one shown. Untouched, the default is the old
+    ladder rung, so no save and no number changes. The pick is not saved.
+    Measured: `works.test` §9, 26 checks (with the choice ignored it fails 3); two routes to hold 10 on the sea face:
+    baffles+barrage+mines 22 cr, mines+lock 24 cr. Battery green, dead 0, `moved.js` 0 moved, 189 held; `browse.js` five widths
+    0 console errors, nothing past an edge. NOT measured: the two buttons on a screen ashore (browse.js never goes ashore).
+    Mine by call: every work offered, default first; cave works hidden until a hole. **Knob:** make `workChoices` return
+    only its default (`[def]`), or delete the `btn-fortify-other` button and `cycleWork`.
+    Left: slice 2, a rung suited to a kind of siege.
 
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
