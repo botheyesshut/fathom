@@ -6,6 +6,37 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-16 — the cost of a cut was measured: where you dig decides how much it risks
+
+**Changed**
+- Nothing a player will notice. No game code touched, so no `sw.js` bump. (D12 item 10, the other half: dig threat per tile.)
+- A cut into the rock holes through to the tunnels about 5% of the time per chamber nearby (10% beside two), and one site in six has no chamber at all.
+- `works.test` §10 pins that, so the dig's risk cannot drift into a flat tax without a check failing.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| none that change the game | III.A.2; the measure says digging is already a choice of place | delete `works.test` §10 |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Other work (still unseen on a screen) | a station you hold, crates stowed | both buttons on screen at 869×285 |
+| 2 | Dig beside a ruin and in a lonely pocket | a station with a rig | the two feel different: holes through often in one, never in the other |
+| 3 | Standing Order after 600 m | dive an Erebus past 600 m | the "deeper boat" card on screen |
+
+**What the playtest found**
+- Browser run used the box's Chromium (not skipped); `playwright install` was refused (cdn blocked), expected. Five widths: 0 console errors, 0 failed requests, no clipped text, nothing past an edge; map 40% phone, 34% at 360×640, 52% desktop. Trade, Options and the sideways MORE controls sit below the fold but scroll (reachable).
+- Bots (40 × 300): 0 deaths in the first hour; 0% reach the deep, abyss, a station or buy a boat; invariants held over 9966 turns. Wall is income (A3, yours). Nothing new.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — C8 slice 2 (a work suited to a kind of siege), or D12 item 11.
+
 ## 2026-12-15 — a station's captain now chooses which work to bolt on, not just the next rung
 
 **Changed**

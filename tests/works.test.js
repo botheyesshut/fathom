@@ -250,5 +250,37 @@ console.log('\n--- 9. A STATION CAN HOLD THE SAME POWER BY TWO ROUTES ---');
   check(!X.workChoices().length || X.chosenWork() !== null, 'a fitted work is no longer offered');
 }
 
+//--- 10. DIG THREAT PER TILE, MEASURED (D12 item 10, second half) -----------
+console.log('\n--- 10. WHAT A CUT RISKS: A HOLE THROUGH, AND THE NOISE ---');
+{
+  // The sea of sites: how much open cave lies beside a place a captain might take.
+  const hist = {}; let sites = 0;
+  for (let q = -600; q < 600; q += 23) for (let r = -600; r < 600; r += 23) {
+    const n = X.networkNear(q, r, 1200); hist[n] = (hist[n] || 0) + 1; sites++;
+  }
+  const lonelyShare = (hist[0] || 0) / sites;
+  const capShare = Object.keys(hist).filter(n => +n >= 6).reduce((a, n) => a + hist[n], 0) / sites;
+  const typical = Object.keys(hist).reduce((a, n) => a + n * hist[n], 0) / sites;
+  check(lonelyShare >= 0.10, 'a tenth of sites at least can be dug out in complete safety (the cul-de-sac stays real)',
+    (lonelyShare * 100).toFixed(1) + '% of ' + sites + ' sites; histogram ' + JSON.stringify(hist));
+  check(capShare < 0.02, 'the 0.30 cap is a ceiling nearly nowhere reaches: dig risk follows the place, not a flat tax',
+    (capShare * 100).toFixed(1) + '% of sites have six chambers or more beside them');
+  // The measured rate at a typical site, against the stated formula.
+  let site = null;
+  for (let q = -600; q < 600 && !site; q += 23) for (let r = -600; r < 600; r += 23)
+    if (X.networkNear(q, r, 1200) === 2) { site = { q, r }; break; }
+  X.state.base = mkBase({ q: site.q, r: site.r, d: 1200, carved: new Array(10).fill('x') });
+  let holed = 0; const N = 4000;
+  for (let i = 0; i < N; i++) if (X.digHolesThrough(X.state.base)) holed++;
+  const rate = holed / N;
+  check(rate > 0.07 && rate < 0.13, 'beside two chambers a cut holes through about one time in ten',
+    (rate * 100).toFixed(1) + '% of ' + N + ' cuts; neighbours 2; mean neighbours ' + typical.toFixed(2));
+  // the noise: every cut adds 6 to the siege clock, which idles at 0.2 + d/5000 a turn
+  const idle = 0.2 + 1200 / 5000;
+  const src = fs.readFileSync(process.argv[2] || __dirname + '/../fathom-chart.html', 'utf8');
+  check(/b\.threat = \(b\.threat \|\| 0\) \+ 6;/.test(src), 'a cut still adds 6 to the threat',
+    'about ' + (6 / idle).toFixed(0) + ' turns of idle waiting at 1200 m; 17 cuts alone fill the clock');
+}
+
 console.log('\n' + (fail === 0 ? 'THE WORKS HOLD — ' + ok + ' checks' : fail + ' FAILED of ' + (ok + fail)));
 process.exit(fail === 0 ? 0 : 1);

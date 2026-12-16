@@ -763,7 +763,7 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
      - Not touched: the Port panel (`.prow`) and the Bestiary share the short-screen problem only if measured;
        not measured tonight.
   10. ~~The shot-turret against the hardened lock (`lock` 14 cr, `turret` 22 cr),
-      and dig threat per tile, measured (E11).~~ **HALF DONE 2026-12-14 (Night Shift; no game code touched, so no `sw.js` bump): the prices are measured, dig threat per tile is not.**
+      and dig threat per tile, measured (E11).~~ **DONE 2026-12-14 (prices) and 2026-12-16 (dig threat per tile); no game code touched, so no `sw.js` bump.**
       - Measured (hold per crate): sea ladder baffles .50, barrage .38, mines .40, lock .36, turret .36 (all within 1.4x);
         workings grille .50, choke .42, drone .25, watch .42. Neither the lock nor the turret is a trap. `works.test` §8 pins it
         (20 checks; with the turret's hold broken 8 → 3 it fails at .14, restored it passes).
@@ -772,7 +772,13 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
         cheapest way to hold power 10 is baffles + barrage + mines (22 cr), and the lock and turret only matter below ~2000 m. The
         prices are not a decision because the order is not. Not touched tonight: it is a mechanic (III.A.2), a CALL for a night with
         a UI slice to spare (**C8** below).
-      - STILL OPEN: dig threat per tile (`digHolesThrough`) was not measured.
+      - **Dig threat per tile, MEASURED 2026-12-16.** A cut holes through with p = min(0.30, neighbours x 0.05) after the first 3
+        tiles. Over 2809 sampled sites: 17.6% have no chamber beside them (dig in total safety), 42% one (5% a cut), 30% two (10%),
+        9% three (15%), 1% four; none reaches the 0.30 cap, which is a ceiling nobody meets. Measured at a two-chamber site: 9.9%
+        of 4000 cuts. Every cut also adds 6 to the siege clock, which idles at 0.2 + d/5000 a turn: about 14 turns at 1200 m, and
+        17 cuts alone would fill it. Verdict: the risk follows the place, so where to dig is a decision, not a flat tax. Fixed, nothing
+        to retune. `works.test` §10 pins it (4 checks; with the 0.05 raised to 0.5 the rate check fails at 29.9%, restored it passes).
+        Mine: the bounds of "typical". **Knob:** delete `works.test` §10.
       - My calls: none that change the game. **Knob:** delete `works.test` §8.
   11. The reachable-hex stroke (0.8 / 0.55 alpha) against the water, measured (M10).
   12. The 3% hole: the sea-going bot sets foot anywhere in 3% of runs, so almost
