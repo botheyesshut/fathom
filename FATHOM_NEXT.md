@@ -780,7 +780,14 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
         to retune. `works.test` §10 pins it (4 checks; with the 0.05 raised to 0.5 the rate check fails at 29.9%, restored it passes).
         Mine: the bounds of "typical". **Knob:** delete `works.test` §10.
       - My calls: none that change the game. **Knob:** delete `works.test` §8.
-  11. The reachable-hex stroke (0.8 / 0.55 alpha) against the water, measured (M10).
+  11. ~~The reachable-hex stroke (0.8 / 0.55 alpha) against the water, measured (M10).~~ **MEASURED AND BUILT 2026-12-18 (Night Shift, v51).**
+      - Verified: the dashed edge (rgba 94,184,154 at .55, 0.8 px) blended over the water in `tests/out/phone/24-descend-2.png`
+        (27,81,113 / 23,70,97 / 30,87,118) is 2.0-2.3:1; WCAG asks 3:1 of a thing you must find. On a phone it read as faint.
+      - Built: `REACH_STROKE` rgba(120,214,180,.85) and `REACH_STROKE_W` 1, beside the function that draws the hexes.
+      - Measured: 3.7:1 worst case; `items.test` 1 new check, FAILS at the old colour (2.00:1), passes now. Battery green, dead 0,
+        `moved.js` 0 moved, 189 held; `browse.js` phone, sideways, desktop: 0 console errors, nothing past an edge. Opened the phone
+        screenshot: the reachable ring reads clearly, nothing else changed. Sideways and desktop screenshots not opened.
+      - My calls: the colour, .85 alpha and 1 px. **Knob:** put the two constants back to 'rgba(94,184,154,0.55)' and '0.8'.
   12. The 3% hole: the sea-going bot sets foot anywhere in 3% of runs, so almost
       nothing on foot is ever played. A persona that goes ashore, or `delve.js`
       further.

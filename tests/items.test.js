@@ -1542,5 +1542,23 @@ check(r.leads.length === 1 && r.leads[0].tier === 2, 'the trail you were followi
   check(m && +m[1] >= 44, 'the Hold\'s .act buttons are at least 44 px tall', m ? m[1] + ' px' : 'rule not found');
 }
 
+// D12.11: the reachable-hex edge must be findable against the water (WCAG non-text 3:1). Reads the colour
+// the page draws it in, blends it over the water measured from a phone screenshot (27,81,113).
+{
+  const m = html.match(/const REACH_STROKE = 'rgba\((\d+),(\d+),(\d+),([\d.]+)\)'/);
+  const lum = c => { const f = v => (v /= 255) <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  let worst = 0;
+  if (m) {
+    const a = +m[4], fg = [+m[1], +m[2], +m[3]];
+    worst = 99;
+    for (const bg of [[27, 81, 113], [23, 70, 97], [30, 87, 118]]) {
+      const mix = fg.map((v, i) => v * a + bg[i] * (1 - a));
+      const L1 = lum(mix), L2 = lum(bg);
+      worst = Math.min(worst, (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05));
+    }
+  }
+  check(m && worst >= 3, 'the reachable-hex edge is at least 3:1 against the water', m ? worst.toFixed(2) + ':1' : 'constant not found');
+}
+
 console.log(failures === 0 ? '\nALL ITEM CHECKS PASSED' : '\n' + failures + ' CHECK(S) FAILED');
 process.exit(failures === 0 ? 0 : 1);

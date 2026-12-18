@@ -6,6 +6,36 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-18 — the edge of where you can sail is drawn so you can find it
+
+**Changed**
+- The dashed outline round the hexes you can sail into is brighter and a hair thicker (v51). It was 2.0–2.3:1 against the water; it is now 3.7:1. (D12 item 11.)
+- Nothing else moved: `moved.js` 0 moved, 189 held.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| Brighter reachable-hex edge | II.A, II.C; measured 2.0:1 in the phone screenshot | set `REACH_STROKE` / `REACH_STROKE_W` back to 'rgba(94,184,154,0.55)' / '0.8' |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | The new outline, in daylight | any dive, phone | can you see at a glance which hexes you can enter; too loud? |
+| 2 | Same, sideways (869×285) | any dive | outline not clumsy at the small hex size (not opened by me) |
+| 3 | Other work (still unseen) | a station you hold | both buttons on screen at 869×285 |
+
+**What the playtest found**
+- Browser run used the box's Chromium (not skipped); `playwright install` refused (cdn blocked), expected. Five widths: 0 console errors, 0 failed requests, no clipped text, nothing past an edge; map 40% phone, 34% at 360×640. Trade, Options and the sideways MORE controls sit below the fold but scroll. The bestiary step cannot be taken (button not on screen at the surface) at every width: expected, nothing new.
+- Bots (40 × 300): 0 deaths; median max depth 840 m, deepest 1500 m; 5 of 36 items ever held; invariants held over 9966 turns; nothing new. The wall is income (A3, yours).
+
+**Questions for Sean** — none.
+
+**Tomorrow** — D12 item 12 (the 3% hole: a persona that goes ashore), or C8 slice 2.
+
 ## 2026-12-16 — the cost of a cut was measured: where you dig decides how much it risks
 
 **Changed**

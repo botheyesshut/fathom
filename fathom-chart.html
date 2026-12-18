@@ -14212,6 +14212,12 @@ function ensureDefs() {
   svg.appendChild(svgDefs);
 }
 
+
+// D12 item 11 (2026-12-18). THE EDGE OF WHERE YOU CAN SAIL. It was rgba(94,184,154,0.55) at 0.8 px:
+// 2.1:1 against the water (WCAG asks 3:1 of a thing you must find), so on a phone in daylight the
+// reachable hexes were guessed at. KNOB: put these two back to 'rgba(94,184,154,0.55)' and '0.8'.
+const REACH_STROKE = 'rgba(120,214,180,0.85)';
+const REACH_STROKE_W = '1';
 function render() {
   // The viewport reads STATE, never the log text, so the picture can never
   // disagree with the prose — a wrong illustration is worse than none.
@@ -15315,8 +15321,8 @@ function render() {
       const hit = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
       hit.setAttribute('points', hexCorners(px.x, px.y, HEX_SIZE * 0.95));
       hit.setAttribute('fill', 'rgba(94,184,154,0.04)');
-      hit.setAttribute('stroke', 'rgba(94,184,154,0.55)');
-      hit.setAttribute('stroke-width', '0.8');
+      hit.setAttribute('stroke', REACH_STROKE);
+      hit.setAttribute('stroke-width', REACH_STROKE_W);
       hit.setAttribute('stroke-dasharray', '2 2');
       hit.style.cursor = 'pointer';
       hit.setAttribute('data-tap', '1');
