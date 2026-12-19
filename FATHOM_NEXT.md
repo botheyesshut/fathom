@@ -788,9 +788,29 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
         `moved.js` 0 moved, 189 held; `browse.js` phone, sideways, desktop: 0 console errors, nothing past an edge. Opened the phone
         screenshot: the reachable ring reads clearly, nothing else changed. Sideways and desktop screenshots not opened.
       - My calls: the colour, .85 alpha and 1 px. **Knob:** put the two constants back to 'rgba(94,184,154,0.55)' and '0.8'.
-  12. The 3% hole: the sea-going bot sets foot anywhere in 3% of runs, so almost
+  12. ~~The 3% hole: the sea-going bot sets foot anywhere in 3% of runs, so almost
       nothing on foot is ever played. A persona that goes ashore, or `delve.js`
-      further.
+      further.~~ **BUILT 2026-12-19 (Night Shift; no game code touched, so no `sw.js` bump).**
+      `tests/delve.js` has a second pass, THE FORAGER, in the battery: a captain who
+      goes for what is lying there (breadth-first to the nearest loot, a drowned
+      passage tapped twice), walks back to the breach and leaves by its two taps. It
+      never fights (a tenant's square is a wall to it); the wander still does that.
+      - Measured (30 decks on seas the wander had not cleared): 129 things lying on
+        the decks, 4.3 a deck, no deck bare; 117 looted, **66 crates and 20 relics
+        carried out, 2.2 crates a deck**; 30 of 30 walked back and left by the front
+        door; 14 of 30 had a tenant; nerve lost 172 (5.7 a deck). Invariants held.
+        So a deck on foot pays about what the sea does in a few turns: the income
+        question (A3) is not answered here, and not touched.
+      - The check can fail: with the breach's arm-then-leave rule broken in a scratch
+        copy (`FATHOM_HTML=`), the pass printed "COULD NOT LEAVE 30 deck(s)" and the
+        suite exited 1; restored, 0 still ashore.
+      - Found on the way (the harness's, not the game's): the forager first got stuck
+        at a drowned passage (the first tap is a warning, the second the decision) and
+        at the breach it starts on; both are the harness learning the controls.
+      - Left: the forager does not fight, does not bring bodies, keys or the stowed
+        items home to a port; a persona that sells what it carried is the next slice.
+      - My calls: the forager's rules (nearest loot first; never fights). **Knob:**
+        delete the `THE FORAGER` block in `tests/delve.js` and its lines in the report.
 
 - **D13. A ship that goes down is a wreck on the bottom, and you can follow her
   down** (Sean, 2026-12-01). SEAN: *"When a ship goes down, why not add that ship

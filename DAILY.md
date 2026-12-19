@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-19 — a captain who goes ashore for the loot and comes home: the on-foot layer is walked on purpose
+
+**Changed**
+- Nothing a player will notice. No game code touched, so no `sw.js` bump. (D12 item 12.)
+- The on-foot test now has a forager: it goes for the loot on a deck, walks back to the breach and leaves. 30 of 30 decks it could leave; 66 crates and 20 relics came out (2.2 crates a deck).
+- A deck it cannot leave now fails the battery.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| none that change the game | III.A.1; on foot was 3% of bot runs, so unwatched | delete the `THE FORAGER` block in `tests/delve.js` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Other work (still unseen on a screen) | a station you hold | both buttons on screen at 869×285 |
+| 2 | The leave-the-ruin question | any ruin, loot left behind | the breach line says what is still lying there; clear enough? |
+| 3 | A drowned passage | a ruin with black water | first tap warns, second goes; no surprise |
+
+**What the playtest found**
+- Browser run used the box's Chromium (not skipped); `playwright install` refused (cdn blocked), expected. Five widths: 0 console errors, 0 failed requests, no clipped text, nothing past an edge; desktop map 52%. The bestiary step cannot be taken at the surface: expected. Controls under 44 px on desktop are the chart and Options toggles, as before.
+- Bots (40 × 300): 0 deaths; 6 of 36 items ever held; invariants held over 9966 turns; 0% for torpedoes, deep, abyss, selling to a people, upgrades. Nothing new; the wall is income (A3, yours).
+- On foot (the new forager): a deck pays 2.2 crates and 0.7 relics for 5.7 nerve. Not retuned.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — the forager sells what it carried (item 12's next slice), or C8 slice 2.
+
 ## 2026-12-18 — the edge of where you can sail is drawn so you can find it
 
 **Changed**

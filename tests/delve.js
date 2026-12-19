@@ -332,6 +332,106 @@ for (const seed of seeds) {
   }
 }
 
+//--- THE FORAGER (D12 item 12) -----------------------------------------------
+// The walk above wanders; nobody plays like that. A captain goes in for what is
+// lying there: finds the nearest thing worth carrying, takes it, goes back to the
+// breach, and leaves. This pass does exactly that, by breadth-first search over
+// the deck's own tiles, and keeps the ledger a player would keep: what lay
+// there, what came out, and whether she could get out at all. It never fights
+// (the wander does that); a tenant's square is a wall to it.
+const forage = { sites: 0, left: 0, stuck: 0, reachable: 0, loot: 0, taken: 0, crates: 0, relics: 0,
+  tenanted: 0, wounded: 0, nerve: 0, steps: 0, none: 0, unreached: 0 };
+const FORAGE_SITES = Math.max(20, Math.floor(SITES / 2));
+const kxy = (x, y) => x + ',' + y;
+// Other seas than the wander's: its decks are cleared of tenants by now.
+const fseeds = []; for (let i = 0; i < 24; i++) fseeds.push(31337 + i * 6247);
+forageLoop:
+for (const seed of fseeds) {
+  sb.__seed(seed);
+  for (let q = -20; q <= 20; q++) {
+    for (let r = -20; r <= 20; r++) {
+      if (forage.sites >= FORAGE_SITES) break forageLoop;
+      const t = sb.__tile(q, r);
+      if (!t) continue;
+      let stack = [];
+      try { stack = sb.__stack(t) || []; } catch (e) { continue; }
+      const prize = stack.find(p => p.type === 'ruin' || p.type === 'hull');
+      if (!prize || !sb.__openCell(q, r, prize.at)) continue;
+      s.alive = true; s.air = 400000; s.hull = 100;
+      s.crew = (s.crew || []).filter(m => m && !m.lost);
+      while (s.crew.length < 3) {
+        s.crew.push({ name: 'Hand' + (++hired), role: 'hand', xp: 0, conditions: [], nerve: 100, scars: [],
+          gear: { weapon: null, armor: null, kit: null }, lost: false, wounded: false, dying: false });
+      }
+      // A fresh, green crew for each deck, so the ledger is one deck's.
+      for (const m of s.crew) { m.conditions = []; m.nerve = 100; m.wounded = false; }
+      s.foot = null;
+      const nerve0 = s.crew.map(m => m.nerve);
+      try { sb.__enter(q, r, prize.at); } catch (e) { continue; }
+      const f = s.foot, ch = sb.__chunk();
+      if (!f || !ch) continue;
+      forage.sites++;
+      const tenant = f.dweller ? { x: f.dweller.x, y: f.dweller.y } : null;
+      if (tenant) forage.tenanted++;
+      // Ground a boot can cross without a key or a fight.
+      const walk = (x, y) => {
+        const tl = ch.tiles.get(kxy(x, y));
+        if (!tl || tl.locked || tl.t === 'way' || tl.t === 'far') return false;
+        if (tenant && tenant.x === x && tenant.y === y) return false;
+        return !(f.closed || []).includes(kxy(x, y));
+      };
+      // Squares to step on, in order, from `from` to the nearest square `goal` likes; null if none.
+      const bfs = (from, goal) => {
+        const prev = new Map([[kxy(from.x, from.y), null]]), queue = [from];
+        for (let i = 0; i < queue.length; i++) {
+          const c = queue[i];
+          if (goal(c)) {
+            const out = [];
+            for (let cur = c; prev.get(kxy(cur.x, cur.y)); cur = prev.get(kxy(cur.x, cur.y))) out.push(cur);
+            return out.reverse();
+          }
+          for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+            const n = { x: c.x + dx, y: c.y + dy };
+            if (prev.has(kxy(n.x, n.y)) || !walk(n.x, n.y)) continue;
+            prev.set(kxy(n.x, n.y), c); queue.push(n);
+          }
+        }
+        return null;
+      };
+      const isLoot = (c) => { const tl = ch.tiles.get(kxy(c.x, c.y)); return !!(tl && tl.loot && !f.took.includes(kxy(c.x, c.y))); };
+      let lootHere = 0; for (const tl of ch.tiles.values()) if (tl.loot) lootHere++;
+      forage.loot += lootHere; if (!lootHere) forage.none++;
+      // A drowned passage warns on the first tap and is a decision on the second, so a step that did not move is tried once more.
+      const hand = (p) => { const bx = s.foot && s.foot.x, by = s.foot && s.foot.y; sb.__step(p.x, p.y); if (s.foot && s.foot.x === bx && s.foot.y === by && !s.foot.leaveArmed) sb.__step(p.x, p.y); forage.steps++; assertSane(s, 'forage seed ' + seed + ' ' + q + ',' + r); };
+      for (let guard = 0; guard < 400 && s.foot; guard++) {
+        const path = bfs({ x: s.foot.x, y: s.foot.y }, isLoot);
+        if (!path || !path.length) break;
+        for (const p of path) { hand(p); if (!s.foot) break; }
+      }
+      if (s.foot) {
+        forage.taken += s.foot.took.filter(k => /^-?\d+,-?\d+$/.test(k)).length;
+        forage.crates += s.foot.crates || 0; forage.relics += s.foot.relics || 0;
+        const ent = ch.entry;
+        const home = bfs({ x: s.foot.x, y: s.foot.y }, (c) => c.x === ent.x && c.y === ent.y);
+        if (home) {
+          forage.reachable++;
+          for (const p of home) { hand(p); if (!s.foot) break; }
+          // the breach asks twice: the first tap arms it, the second leaves
+          if (s.foot) {
+            const off = bfs({ x: ent.x, y: ent.y }, (c) => !(c.x === ent.x && c.y === ent.y));
+            if (off && off.length) { hand(off[0]); hand(ent); }
+            if (s.foot && s.foot.leaveArmed) sb.__step(ent.x, ent.y);
+          }
+        }
+      }
+      if (!s.foot) forage.left++; else { forage.stuck++; if (process.env.FORAGE_DEBUG) console.log('stuck', seed, q, r, JSON.stringify({x:s.foot.x,y:s.foot.y,entry:ch.entry,armed:s.foot.leaveArmed})); try { sb.__leave(); } catch (e) {} }
+      forage.nerve += s.crew.reduce((n, m, i) => n + Math.max(0, (nerve0[i] == null ? m.nerve : nerve0[i]) - m.nerve), 0);
+      forage.wounded += s.crew.reduce((n, m) => n + (m.conditions || []).length, 0);
+      assertSane(s, 'forage seed ' + seed + ' ' + q + ',' + r + ' after');
+    }
+  }
+}
+
 //--- WHAT IT SAW -------------------------------------------------------------
 console.log('THE ON-FOOT LAYER — ' + entered + ' interiors walked, ' + stepsTaken + ' steps, ' + fights + ' rounds fought');
 console.log('  with somebody home        ' + tenantsMet + '/' + entered);
@@ -339,6 +439,13 @@ console.log('  wounds carried at the end  ' + wounds);
 console.log('  nerve spent                ' + nerveLost);
 console.log('  bodies left behind         ' + bodiesSeen);
 console.log('  assertions made            ' + checks);
+console.log('');
+console.log('THE FORAGER — ' + forage.sites + ' decks: goes for the loot, comes home');
+console.log('  loot lying on the decks    ' + forage.loot + ' (' + (forage.loot / Math.max(1, forage.sites)).toFixed(1) + ' a deck; ' + forage.none + ' decks hold none)');
+console.log('  squares looted             ' + forage.taken + '; carried out ' + forage.crates + ' crates, ' + forage.relics + ' relics');
+console.log('  walked back to the breach  ' + forage.reachable + '/' + forage.sites + '; out by the front door ' + forage.left + '; still ashore ' + forage.stuck);
+console.log('  tenanted decks             ' + forage.tenanted + '/' + forage.sites + ' (a tenant is a wall to the forager; it never fights)');
+console.log('  nerve lost ' + forage.nerve + '; wounds ' + forage.wounded + '; steps ' + forage.steps);
 if (entered === 0) {
   console.log('\n  NOTHING WAS ENTERED AT ALL. That is a finding, not a quiet pass —');
   console.log('  this instrument proved nothing about anything. Do not read the zero');
@@ -374,4 +481,8 @@ if (nkeys.length) {
 // An instrument reports. It fails only when it violated something it asserted,
 // or when it could not run at all — a zero from a walk that never happened is
 // the failure this project has been bitten by most often.
-process.exit(keys.length || entered === 0 ? 1 : 0);
+// The forager must be able to fail: a deck it walked into and could not leave by the
+// breach is a softlock a player would meet, and a forager that entered nothing proved nothing.
+if (forage.sites === 0) console.log('\n  THE FORAGER ENTERED NOTHING. That proved nothing.');
+if (forage.stuck > 0) console.log('\n  THE FORAGER COULD NOT LEAVE ' + forage.stuck + ' deck(s) by the breach. That is a softlock.');
+process.exit(keys.length || entered === 0 || forage.sites === 0 || forage.stuck > 0 ? 1 : 0);
