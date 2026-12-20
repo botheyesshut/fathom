@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-20 — the forager brings the loot home, and the dock must count it
+
+**Changed**
+- Nothing a player will notice. No game code touched, so no `sw.js` bump. (D12 item 12, slice 2.)
+- The on-foot test's forager now goes home: crates and relics must come aboard exactly as the deck held them, and the dock must bank every crate.
+- 30 decks: 66 crates carried out, 66 aboard, 66 banked. A dock that drops a crate now fails the battery (tried: 25 decks mismatched).
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| none that change the game | III.A.1; on foot is 3% of bot runs, and nothing checked the road from deck to bank | delete the `HOME WITH IT` block and `__home` in `tests/delve.js` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Carry loot from a ruin to the dock | any ruin, then surface near home | the log says how many crates were hauled ashore, and the bank agrees |
+| 2 | Other work (still unseen on a screen) | a station you hold | both buttons on screen at 869×285 |
+| 3 | The leave-the-ruin question | any ruin, loot left behind | the breach line says what is still lying there; clear enough? |
+
+**What the playtest found**
+- Browser run used the box's Chromium (not skipped); `playwright install --with-deps` refused (cdn blocked), expected. Five widths: 0 console errors, 0 failed requests, no clipped text, nothing past an edge; cards: every button on screen. Phone map 40%, 360×640 34%. Bestiary step cannot be taken at the surface: expected. Controls under 44 px are the chart and Options toggles, as before. Screenshots not opened tonight.
+- Bots (40 × 300): 0 deaths; 6 of 36 items ever held; invariants held over 9966 turns; 0% for torpedoes, deep, abyss, selling to a people, upgrades, stations. Nothing new; the wall is income (A3, yours).
+- Dead functions 0.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — C8 slice 2 (a work suited to a kind of siege), or the forager selling to a people.
+
 ## 2026-12-19 — a captain who goes ashore for the loot and comes home: the on-foot layer is walked on purpose
 
 **Changed**

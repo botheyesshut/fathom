@@ -807,8 +807,19 @@ hidden numbers turned out to be a fixed "800" that nothing updates.
       - Found on the way (the harness's, not the game's): the forager first got stuck
         at a drowned passage (the first tap is a warning, the second the decision) and
         at the breach it starts on; both are the harness learning the controls.
-      - Left: the forager does not fight, does not bring bodies, keys or the stowed
-        items home to a port; a persona that sells what it carried is the next slice.
+      - Left (slice 1): the forager does not fight and does not bring bodies, keys or the stowed items home.
+      - **Slice 2 BUILT 2026-12-20 (Night Shift; no game code touched, no `sw.js` bump).** The forager now
+        goes home with it: after leaving each deck it checks the crates and relics came aboard exactly as
+        the deck held them, sails to open water by the home dock and surfaces, and the dock must bank every
+        crate (hold empty after). Empty hold at each deck, so the ledger is one deck's.
+        Measured: 66 crates carried out, 66 aboard, 66 banked, 0 mismatches over 30 decks. The check can
+        fail: with the dock's banking short by one crate in a scratch copy, 25 decks mismatched and the suite
+        exited 1; restored, exit 0. Found on the way (the harness's): the dock hex itself is land, so a
+        surface there banks nothing; the harness now picks open water within 4 hexes, as a boat would.
+        Nerve and wounds are tallied before the dock mends the crew.
+        Not done: selling to a people (trade) and bodies, keys and stowed items home.
+        Mine by call: banking, not trade, as the test of "home with it". **Knob:** delete the `HOME WITH IT`
+        block, `__home` and the `ledgerOff` lines in `tests/delve.js`.
       - My calls: the forager's rules (nearest loot first; never fights). **Knob:**
         delete the `THE FORAGER` block in `tests/delve.js` and its lines in the report.
 

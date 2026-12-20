@@ -88,6 +88,7 @@ function boot() {
     '\nfunction __fight(){ fightTenant(); }' +
     '\nfunction __leave(){ leaveInterior(); }' +
     '\nfunction __sub(){ return activeSub(); }' +
+    '\nfunction __home(){ tileAt(1,0); tileAt(0,0); homeDockCache=null; var h=homeDock(); tileAt(h.q,h.r); var best=null; for(var dq=-4;dq<=4&&!best;dq++)for(var dr=-4;dr<=4&&!best;dr++){ var t=tileAt(h.q+dq,h.r+dr); if(t&&!t.wall&&hexDistance({q:t.q,r:t.r},h)<=4&&volumeContaining(t,0)) best=t; } if(!best) return false; state.q=best.q; state.r=best.r; state.currentDepth=0; surface(); return true; }' +
     // NON-REENTRANCY, ASSERTED IN THE GAME'S OWN SCOPE.
     //
     // This is the check that actually catches the bug this instrument was built
@@ -339,7 +340,7 @@ for (const seed of seeds) {
 // the deck's own tiles, and keeps the ledger a player would keep: what lay
 // there, what came out, and whether she could get out at all. It never fights
 // (the wander does that); a tenant's square is a wall to it.
-const forage = { sites: 0, left: 0, stuck: 0, reachable: 0, loot: 0, taken: 0, crates: 0, relics: 0,
+const forage = { carried: 0, banked: 0, ledgerOff: 0, lastCrates: 0, lastRelics: 0, sites: 0, left: 0, stuck: 0, reachable: 0, loot: 0, taken: 0, crates: 0, relics: 0,
   tenanted: 0, wounded: 0, nerve: 0, steps: 0, none: 0, unreached: 0 };
 const FORAGE_SITES = Math.max(20, Math.floor(SITES / 2));
 const kxy = (x, y) => x + ',' + y;
@@ -365,6 +366,7 @@ for (const seed of fseeds) {
       }
       // A fresh, green crew for each deck, so the ledger is one deck's.
       for (const m of s.crew) { m.conditions = []; m.nerve = 100; m.wounded = false; }
+      s.cargo = 0;   // an empty hold for each deck: the ledger below is this deck's alone
       s.foot = null;
       const nerve0 = s.crew.map(m => m.nerve);
       try { sb.__enter(q, r, prize.at); } catch (e) { continue; }
@@ -408,9 +410,11 @@ for (const seed of fseeds) {
         if (!path || !path.length) break;
         for (const p of path) { hand(p); if (!s.foot) break; }
       }
+      const cargo0 = s.cargo || 0, vault0 = s.relics || 0, bank0 = s.cargoBanked || 0;
       if (s.foot) {
         forage.taken += s.foot.took.filter(k => /^-?\d+,-?\d+$/.test(k)).length;
         forage.crates += s.foot.crates || 0; forage.relics += s.foot.relics || 0;
+        forage.lastCrates = s.foot.crates || 0; forage.lastRelics = s.foot.relics || 0;
         const ent = ch.entry;
         const home = bfs({ x: s.foot.x, y: s.foot.y }, (c) => c.x === ent.x && c.y === ent.y);
         if (home) {
@@ -424,9 +428,18 @@ for (const seed of fseeds) {
           }
         }
       }
-      if (!s.foot) forage.left++; else { forage.stuck++; if (process.env.FORAGE_DEBUG) console.log('stuck', seed, q, r, JSON.stringify({x:s.foot.x,y:s.foot.y,entry:ch.entry,armed:s.foot.leaveArmed})); try { sb.__leave(); } catch (e) {} }
       forage.nerve += s.crew.reduce((n, m, i) => n + Math.max(0, (nerve0[i] == null ? m.nerve : nerve0[i]) - m.nerve), 0);
       forage.wounded += s.crew.reduce((n, m) => n + (m.conditions || []).length, 0);
+      // HOME WITH IT: what came off the deck must be aboard, and the dock must bank all of it.
+      if (!s.foot) {
+        const aboard = (s.cargo || 0) - cargo0;
+        forage.carried += aboard;
+        if (aboard !== forage.lastCrates || (s.relics || 0) - vault0 !== forage.lastRelics) forage.ledgerOff++;
+        try { if (!sb.__home()) forage.ledgerOff++; } catch (e) { forage.ledgerOff++; if (process.env.FORAGE_DEBUG) console.log('home threw', e.message); }
+        forage.banked += (s.cargoBanked || 0) - bank0;
+        if ((s.cargoBanked || 0) - bank0 !== aboard || s.cargo !== 0) { forage.ledgerOff++; if (process.env.FORAGE_DEBUG) console.log('mismatch', seed, q, r, JSON.stringify({aboard, banked:(s.cargoBanked||0)-bank0, cargo0, cargo:s.cargo, last:forage.lastCrates})); }
+      }
+      if (!s.foot) forage.left++; else { forage.stuck++; if (process.env.FORAGE_DEBUG) console.log('stuck', seed, q, r, JSON.stringify({x:s.foot.x,y:s.foot.y,entry:ch.entry,armed:s.foot.leaveArmed})); try { sb.__leave(); } catch (e) {} }
       assertSane(s, 'forage seed ' + seed + ' ' + q + ',' + r + ' after');
     }
   }
@@ -444,6 +457,7 @@ console.log('THE FORAGER — ' + forage.sites + ' decks: goes for the loot, come
 console.log('  loot lying on the decks    ' + forage.loot + ' (' + (forage.loot / Math.max(1, forage.sites)).toFixed(1) + ' a deck; ' + forage.none + ' decks hold none)');
 console.log('  squares looted             ' + forage.taken + '; carried out ' + forage.crates + ' crates, ' + forage.relics + ' relics');
 console.log('  walked back to the breach  ' + forage.reachable + '/' + forage.sites + '; out by the front door ' + forage.left + '; still ashore ' + forage.stuck);
+console.log('  carried home ' + forage.carried + ' crates aboard; the dock banked ' + forage.banked + '; ledger mismatches ' + forage.ledgerOff);
 console.log('  tenanted decks             ' + forage.tenanted + '/' + forage.sites + ' (a tenant is a wall to the forager; it never fights)');
 console.log('  nerve lost ' + forage.nerve + '; wounds ' + forage.wounded + '; steps ' + forage.steps);
 if (entered === 0) {
@@ -485,4 +499,5 @@ if (nkeys.length) {
 // breach is a softlock a player would meet, and a forager that entered nothing proved nothing.
 if (forage.sites === 0) console.log('\n  THE FORAGER ENTERED NOTHING. That proved nothing.');
 if (forage.stuck > 0) console.log('\n  THE FORAGER COULD NOT LEAVE ' + forage.stuck + ' deck(s) by the breach. That is a softlock.');
-process.exit(keys.length || entered === 0 || forage.sites === 0 || forage.stuck > 0 ? 1 : 0);
+if (forage.ledgerOff > 0) console.log('\n  THE FORAGER\'S CRATES DID NOT ADD UP: ' + forage.ledgerOff + ' deck(s) lost or invented crates between the deck and the bank.');
+process.exit(forage.ledgerOff > 0 || keys.length || entered === 0 || forage.sites === 0 || forage.stuck > 0 ? 1 : 0);
