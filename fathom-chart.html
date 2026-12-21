@@ -14163,7 +14163,7 @@ function syncFootControls(inside) {
       fort.title = nx
         ? nx.note + ' Covers ' + (nx.face === 'both' ? 'the lock and the workings'
             : nx.face === 'cave' ? 'the workings behind the station' : 'the approach from the sea')
-          + '. Costs ' + nx.cost + ' crates struck below.'
+          + '. Suits ' + suitsWords(nx) + ' (' + SUIT_BONUS + ' more against them). Costs ' + nx.cost + ' crates struck below.'
         : 'There is nothing further to bolt onto this place.';
     }
   }
@@ -18221,27 +18221,50 @@ function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
 // station to fight through; but every tile you cut is another way in from
 // behind, and the things in the caves do not use the front door.
 const WORKS = [
-  { key: 'baffles', name: 'sonar baffles',      cost: 4,  hold: 2, face: 'sea',
+  { key: 'baffles', suits: ['eel','baro'], name: 'sonar baffles',      cost: 4,  hold: 2, face: 'sea',
     note: 'The station stops answering the water. Most things that hunt by ear go past it.' },
-  { key: 'netbar',  name: 'a net barrage',      cost: 8,  hold: 3, face: 'sea',
+  { key: 'netbar', suits: ['silt'],  name: 'a net barrage',      cost: 8,  hold: 3, face: 'sea',
     note: 'Weighted line across the approach. It does not stop a hull. It stops what swims.' },
-  { key: 'mines',   name: 'a string of mines',  cost: 10, hold: 4, face: 'sea',
+  { key: 'mines', suits: ['lurker','hulk'],   name: 'a string of mines',  cost: 10, hold: 4, face: 'sea',
     note: 'Moored and patient. Whatever comes at the lock in a straight line regrets it once.' },
-  { key: 'lock',    name: 'a hardened lock',    cost: 14, hold: 5, face: 'sea',
+  { key: 'lock', suits: ['lurker','baro'],    name: 'a hardened lock',    cost: 14, hold: 5, face: 'sea',
     note: 'Plate over the breach and a proper seat for it. The sea has to be let in now.' },
-  { key: 'turret',  name: 'a shot-turret',      cost: 22, hold: 8, face: 'sea',
+  { key: 'turret', suits: ['hulk'],  name: 'a shot-turret',      cost: 22, hold: 8, face: 'sea',
     note: 'Salvaged, re-bedded, and laid on the only water anything can come up.' },
-  { key: 'grille',  name: 'a cut-rock grille',  cost: 6,  hold: 3, face: 'cave',
+  { key: 'grille', suits: ['silt','eel'],  name: 'a cut-rock grille',  cost: 6,  hold: 3, face: 'cave',
     note: 'Bar and stone across the workings, where your digging met somebody else’s dark.' },
-  { key: 'choke',   name: 'a spoil-choke',      cost: 12, hold: 5, face: 'cave',
+  { key: 'choke', suits: ['lurker','hulk'],   name: 'a spoil-choke',      cost: 12, hold: 5, face: 'cave',
     note: 'The back passages packed down to one crawl a man could hold with a lamp.' },
-  { key: 'drone',   name: 'a tender drone',     cost: 16, hold: 4, face: 'both',
+  { key: 'drone', suits: ['eel','silt'],   name: 'a tender drone',     cost: 16, hold: 4, face: 'both',
     note: 'It goes round and round the workings on a wire, and it does not get bored.' },
-  { key: 'watch',   name: 'a hired watch',      cost: 12, hold: 5, face: 'both',
+  { key: 'watch', suits: ['lurker','baro'],   name: 'a hired watch',      cost: 12, hold: 5, face: 'both',
     note: 'Four hands off the quay who are not your crew and never come to sea with you.' },
 ];
+// C9 (2026-12-21): A WORK SUITS A KIND OF SIEGE. Each work's `suits` names the
+// besiegers it was bolted on for; against those it holds SUIT_BONUS more. The
+// bonus never applies to anything else, so a station's plain hold is unchanged.
+// Stations shallower than 2400 m draw lurkers, silt and eels; deeper, lurkers,
+// the pressure and hulks (startSiege), so depth tells a captain what to expect.
+// KNOB: set SUIT_BONUS to 0.
+const SUIT_BONUS = 1;
 function workByKey(k) { for (const w of WORKS) if (w.key === k) return w; return null; }
 
+// What a work is for, in words: 'the hunter and the pressure'.
+function suitsWords(w) {
+  const n = (w.suits || []).map(t => (BESTIARY[t] ? BESTIARY[t].name : t));
+  return n.join(' and ');
+}
+// Extra hold on a face against one kind of besieger: one SUIT_BONUS per work
+// fitted there that suits it.
+function suitedHold(face, foe) {
+  const b = state.base;
+  let h = 0;
+  for (const k of ((b && b.works) || [])) {
+    const w = workByKey(k);
+    if (w && (w.face === face || w.face === 'both') && (w.suits || []).indexOf(foe) >= 0) h += SUIT_BONUS;
+  }
+  return h;
+}
 // What is holding a given approach. The bare rock is worth 1 on either face —
 // a station with nothing on it is still a hole with one way in.
 function baseHold(face) {
@@ -18466,7 +18489,7 @@ function baseTick() {
   }
   migrateBaseWorks(b);
   const face = b.siege.face || 'sea';
-  const hold = baseHold(face);
+  const hold = baseHold(face) + suitedHold(face, att.type);
   // A warren is harder to take FROM THE SEA: every room you cut is more station
   // to fight through before anything reaches the core. It buys you nothing at
   // all against something already in the workings — that thing is coming down

@@ -65,7 +65,8 @@ gameStarted = true;
 var __X = { L: __L, state, WORKS, workByKey, baseHold, caveExposure, nextWork, weakFace,
   migrateBaseWorks, DEFENCE_LEGACY, placeWord, baseTick, startSiege, breachStation,
   networkNear, digHolesThrough, DIG_SAFE_TILES,
-  fortifyBase, onOwnSiteNow, plural, workChoices, chosenWork, cycleWork };
+  fortifyBase, onOwnSiteNow, plural, workChoices, chosenWork, cycleWork,
+  suitedHold, suitsWords, SUIT_BONUS };
 `, sb, { timeout: 120000 });
 const X = sb.__X;
 
@@ -280,6 +281,32 @@ console.log('\n--- 10. WHAT A CUT RISKS: A HOLE THROUGH, AND THE NOISE ---');
   const src = fs.readFileSync(process.argv[2] || __dirname + '/../fathom-chart.html', 'utf8');
   check(/b\.threat = \(b\.threat \|\| 0\) \+ 6;/.test(src), 'a cut still adds 6 to the threat',
     'about ' + (6 / idle).toFixed(0) + ' turns of idle waiting at 1200 m; 17 cuts alone fill the clock');
+}
+
+//--- 11. A WORK SUITS A KIND OF SIEGE (C9, slice 2 of C8) ------------------
+console.log('\n--- 11. THE RIGHT WORK FOR THE THING AT THE DOOR ---');
+{
+  const crawl = (works, foe) => {
+    X.state.base = mkBase({ works, siege: { power: 9, breach: 0, face: 'sea' } });
+    X.state.creatures = [{ type: foe, besieging: true, gone: false }];
+    X.baseTick();
+    return X.state.base.siege ? X.state.base.siege.breach : 100;
+  };
+  const same = crawl(['mines'], 'eel'), suited = crawl(['mines'], 'hulk');
+  check(suited < same, 'mines hold longer against the hulk they were laid for than against an eel',
+    'breach after one turn: hulk ' + suited.toFixed(2) + ', eel ' + same.toFixed(2));
+  X.state.base = mkBase({ works: ['mines'] });
+  check(X.baseHold('sea') === 5, 'a work\'s plain hold is unchanged: the bonus is only against its foe', 'mines hold ' + X.baseHold('sea'));
+  const route = (works, foe) => { X.state.base = mkBase({ works }); return X.baseHold('sea') + X.suitedHold('sea', foe); };
+  // two routes to the same cost: the right one depends on what comes
+  const a = ['baffles', 'netbar', 'mines'];            // 22 cr
+  const b = ['mines', 'lock'];                          // 24 cr
+  const foes = ['eel', 'silt', 'lurker', 'baro', 'hulk'];
+  const best = foes.map(f => route(a, f) >= route(b, f) ? 'A' : 'B');
+  check(best.includes('A') && best.includes('B'), 'no route is best against every besieger: the captain must choose', foes.map((f, i) => f + ':' + best[i]).join(' '));
+  check(X.WORKS.every(w => Array.isArray(w.suits) && w.suits.length >= 1 && w.suits.every(t => ['eel','silt','lurker','baro','hulk'].includes(t))),
+    'every work names a besieger that startSiege can send');
+  check(X.suitsWords(X.workByKey('mines')) === 'the hunter and the hulk', 'the button can say whom a work is for', X.suitsWords(X.workByKey('lock')));
 }
 
 console.log('\n' + (fail === 0 ? 'THE WORKS HOLD — ' + ok + ' checks' : fail + ' FAILED of ' + (ok + fail)));

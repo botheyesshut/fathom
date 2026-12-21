@@ -1049,6 +1049,22 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
     only its default (`[def]`), or delete the `btn-fortify-other` button and `cycleWork`.
     Left: slice 2, a rung suited to a kind of siege.
 
+- **C9. A work suits a kind of siege** (III.A.1–2; C8 slice 2, the night's own call, 2026-12-21).
+  - Evidence: C8's own note and D12 item 10: the prices are even, so after slice 1 the choice of rung was still only
+    "which is cheapest". The besieger is a real creature (`startSiege`: lurker, silt, eel above 2400 m; lurker, the
+    pressure, hulk below), so what comes is a function of depth, and a captain can read it.
+  - Built (v52): each work has `suits` (the besiegers it was bolted on for); against those it holds `SUIT_BONUS` (1) more.
+    Plain `baseHold` is unchanged, so nothing in a save moves; the bonus is read at the siege tick only. The Fortify
+    button's tooltip (long-press) names whom the work suits. Table: baffles eel+pressure; net barrage silt; mines hunter+hulk;
+    lock hunter+pressure; turret hulk; grille silt+eel; choke hunter+hulk; drone eel+silt; watch hunter+pressure.
+  - Measured: `works.test` §11, 5 checks (35 total); with `SUIT_BONUS` 0 it fails 3. Mines against a hulk crawl at 2.40 a
+    turn against 3.20 for an eel. Two routes at about the same price (baffles+barrage+mines 22 cr, mines+lock 24 cr): the
+    first is best against the thief, the second against the hunter, so no route wins every siege.
+  - NOT measured on a screen: the tooltip is a long-press on a button browse.js never sees ashore.
+  - Mine by call: the table, the bonus of 1 (a defence nudge against the matching foe only; no income, price or odds moved).
+    **Knob:** set `SUIT_BONUS` to 0 (or delete `suits:` from `WORKS` and the `suitedHold` term in `baseTick`).
+  - Left: the hold-the-line card could name the besieger's kind when the siege begins.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the

@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-21 — the works suit the thing at the door: a station's rung is chosen against what comes
+
+**Changed**
+- A station's works now each suit a kind of besieger; against that foe a work holds one more (v52). Plain holds are unchanged.
+- Fortify's long-press note names whom the work suits. Depth tells you who comes: lurkers, silt and eels above 2400 m; lurkers, the pressure and hulks below.
+- Two routes at the same price now differ: baffles+barrage+mines is best against the thief, mines+lock against the hunter. No route wins every siege.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C9: a work suits a kind of siege, +1 hold against it | III.A.2; C8 slice 2; prices were even, so the rung was only "cheapest" | `SUIT_BONUS` to 0 |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Long-press Fortify at a station you hold | a station | the note says "Suits the hunter and the hulk (1 more against them)"; is it clear enough to choose by? |
+| 2 | Both Fortify buttons on screen | a station at 869x285 | both visible (still unseen on a screen) |
+| 3 | Is +1 the right size? | a siege at a station | does the right work feel like it mattered? Tell me to raise or cut it |
+
+**What the playtest found**
+- Browser run used the box's Chromium; `playwright install --with-deps` refused (cdn blocked), expected. Five widths: 0 console errors; every card button on screen. Map 40% phone, 34% at 360x640, 100% landscape, 52% desktop. Controls under 44 px: the chart and Options toggles, as before. Screenshots not opened tonight.
+- Bots (40 x 300): 0 deaths, 5 of 36 items ever held, invariants held over 9966 turns; 0% for the deep, abyss, torpedoes, upgrades, a better boat, selling to a people. Nothing new; the wall is income (A3, yours).
+- Dead functions 0.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — C9 left: name the besieger's kind when a siege begins; or the forager selling to a people.
+
 ## 2026-12-20 — the forager brings the loot home, and the dock must count it
 
 **Changed**
