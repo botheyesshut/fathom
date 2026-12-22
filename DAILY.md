@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-22 — the bell names who is at the door
+
+**Changed**
+- When a siege begins, the telegraph line now says what is at the lock ("it is the hulk"), and if a work you fitted suits it, that it holds one more (v53).
+- Nothing else in the game moved: no price, odds or hold changed.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C10: the siege line names the besieger and the suited hold | III.A.2; C9 left it; the line said only "something" | `siegeKindNote` returns `''` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0; `moved.js` 0 moved.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Let a siege start at a station with mines | a held station, wait for the bell | the line names the thing and the "holds 1 more" clause; does it read in the Ear/Mate's world, not as a stat? |
+| 2 | Same line at 869x285 | the log | not clipped (not seen on a screen) |
+| 3 | Is +1 (C9) the right size? | a siege | does the right work feel like it mattered? |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install` refused: cdn blocked, expected). Five widths: 0 console errors, 0 failed requests, every card button on screen, nothing past an edge. Map 52% desktop; phone/small/landscape numbers as before. Controls under 44 px on desktop: chart undo/clear/go and the Options buttons (40 px). Screenshots not opened tonight.
+- Bestiary steps "not on screen": the button is hidden until something is met, by design.
+- Bots (40 x 300): 0 deaths, 4 of 36 items ever held, invariants held over 9966 turns; 0% for the deep, abyss, torpedoes, upgrades, a better boat, claiming a station, selling to a people. Nothing new; the wall is income (A3, yours).
+- Dead functions 0.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — the Options and chart buttons under 44 px; or the forager selling to a people.
+
 ## 2026-12-21 — the works suit the thing at the door: a station's rung is chosen against what comes
 
 **Changed**

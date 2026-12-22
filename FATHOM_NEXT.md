@@ -1065,6 +1065,15 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
     **Knob:** set `SUIT_BONUS` to 0 (or delete `suits:` from `WORKS` and the `suitedHold` term in `baseTick`).
   - Left: the hold-the-line card could name the besieger's kind when the siege begins.
 
+- **C10. The bell names who is at the door** (III.A.2; C9's own "Left"; the night's own call, 2026-12-22). **BUILT (v53).**
+  - Evidence: C9 made works suit a besieger, but the siege's one log line said only "something". A captain could not tell
+    whether the right work was fitted until the breach.
+  - Built: `siegeKindNote` appends to the existing siege line (no new line) who it is by its bestiary name, and, when a work on
+    that face suits it, "What you fitted for that kind holds N more." Silent about works when none suit. No number moved.
+  - Measured: `works.test` 38 checks; with the note returning '' the hulk check fails, restored it passes. Battery green, dead 0,
+    `moved.js` 0 moved, 189 held. NOT measured on a screen (browse.js never has a siege).
+  - Mine by call: the wording. **Knob:** make `siegeKindNote` return `''`.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the

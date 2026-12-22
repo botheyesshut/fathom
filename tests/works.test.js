@@ -66,7 +66,7 @@ var __X = { L: __L, state, WORKS, workByKey, baseHold, caveExposure, nextWork, w
   migrateBaseWorks, DEFENCE_LEGACY, placeWord, baseTick, startSiege, breachStation,
   networkNear, digHolesThrough, DIG_SAFE_TILES,
   fortifyBase, onOwnSiteNow, plural, workChoices, chosenWork, cycleWork,
-  suitedHold, suitsWords, SUIT_BONUS };
+  suitedHold, suitsWords, SUIT_BONUS, siegeKindNote };
 `, sb, { timeout: 120000 });
 const X = sb.__X;
 
@@ -307,6 +307,12 @@ console.log('\n--- 11. THE RIGHT WORK FOR THE THING AT THE DOOR ---');
   check(X.WORKS.every(w => Array.isArray(w.suits) && w.suits.length >= 1 && w.suits.every(t => ['eel','silt','lurker','baro','hulk'].includes(t))),
     'every work names a besieger that startSiege can send');
   check(X.suitsWords(X.workByKey('mines')) === 'the hunter and the hulk', 'the button can say whom a work is for', X.suitsWords(X.workByKey('lock')));
+  // C10: the bell names who is at the door, and says so when a work was fitted for it
+  X.state.base = mkBase({ works: ['mines'] });
+  const hulkNote = X.siegeKindNote('hulk', 'sea'), eelNote = X.siegeKindNote('eel', 'sea');
+  check(/the hulk/.test(hulkNote) && /holds 1 more/.test(hulkNote), 'the siege line names a hulk and says the mines hold one more', hulkNote);
+  check(/the thief/.test(eelNote), 'it names an eel (the thief) too', eelNote);
+  check(!/more/.test(eelNote), 'and says nothing of the works when none suit', eelNote);
 }
 
 console.log('\n' + (fail === 0 ? 'THE WORKS HOLD — ' + ok + ' checks' : fail + ' FAILED of ' + (ok + fail)));

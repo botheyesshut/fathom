@@ -18407,6 +18407,17 @@ function boarderFrom(creatureType) {
   return { kind: kind, tough: Math.max(4, Math.round(TENANTS[kind].tough * 1.3)), hurt: 0 };
 }
 
+// C10 (2026-12-22): THE BELL NAMES WHO IS AT THE DOOR. The one siege line now says
+// what kind of thing it is, and, if a work on that face was bolted on for it,
+// that the work holds one more. Silent about the works when none suit.
+// KNOB: make this return ''.
+function siegeKindNote(type, face) {
+  const nm = BESTIARY[type] ? BESTIARY[type].name : type;
+  const h = suitedHold(face, type);
+  return ' By the sound of it, it is ' + nm + '.'
+    + (h > 0 ? ' What you fitted for that kind holds ' + h + ' more.' : '');
+}
+
 function startSiege() {
   const b = state.base;
   // Deeper stations draw worse things to the door.
@@ -18421,9 +18432,10 @@ function startSiege() {
   const face = rand() < caveExposure() ? 'cave' : 'sea';
   b.siege = { power: 5 + Math.round(b.d / 900) + randInt(4), breach: 0, face: face };
   b.threat = 0;
-  log(face === 'cave'
+  log((face === 'cave'
     ? 'Your station telegraph starts up, and it is the wrong bell. Something is in the workings behind the station — it did not come past the lock at all.'
-    : 'Your station telegraph starts up, far off and steady. Something has found the lock and has begun working at it.',
+    : 'Your station telegraph starts up, far off and steady. Something has found the lock and has begun working at it.')
+    + siegeKindNote(type, face),
     'danger', 'SIEGE');
   sfx('bell');
 }
