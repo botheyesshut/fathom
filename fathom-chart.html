@@ -1314,6 +1314,7 @@
   #chart-head .btn {
     flex: none; padding: 0.45rem 0.8rem; font-size: 0.6rem;
     border-color: #8a7550; color: #4a3c22;
+    min-height: 44px;  /* C11: the touch floor; the landscape block below keeps its 36 */
   }
   #chart-note {
     /* 0.58rem, uppercase, letter-spaced, on a phone: Sean could not read it at all.
@@ -1346,7 +1347,7 @@
     font-family: 'Cormorant Garamond', serif; font-size: 0.98rem; line-height: 1.2; color: #3a2f1c;
   }
   #chart-foot .btn {
-    flex: none; min-height: 40px; padding: 0.45rem 0.7rem; font-size: 0.6rem;
+    flex: none; min-height: 44px; padding: 0.45rem 0.7rem; font-size: 0.6rem;  /* C11 */
     border-color: #8a7550; color: #4a3c22;
   }
   #chart-foot .btn.primary { border-color: #8c1f14; color: #8c1f14; font-weight: 600; }
@@ -1363,7 +1364,7 @@
     #chart-layers { flex-basis: auto; order: 0; padding-top: 0; }
     #chart-layer-label { min-width: 6.5rem; font-size: 0.7rem; }
     #chart-up, #chart-down { min-height: 36px; min-width: 40px; }
-    #chart-head .btn { padding: 0.3rem 0.6rem; }
+    #chart-head .btn { padding: 0.3rem 0.6rem; min-height: 36px; }
     #chart-note { font-size: 0.68rem; }
     #chart-foot { padding: 0.25rem 0.6rem; flex-wrap: nowrap; }
     #chart-foot .btn { min-height: 36px; padding: 0.3rem 0.6rem; }
@@ -1399,7 +1400,7 @@
   .opt-n { flex: 1; font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; color: #d8c9a4; }
   .opt-d { font-size: 0.72rem; color: #6f6247; line-height: 1.35; margin-top: 0.2rem; }
   .opt-b {
-    flex: none; min-height: 40px; min-width: 84px; padding: 0.45rem 0.8rem;
+    flex: none; min-height: 44px; min-width: 84px; padding: 0.45rem 0.8rem;  /* C11: was 40 */
     font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em;
     text-transform: uppercase; border-radius: 2px; cursor: pointer;
     border: 1px solid var(--sonar-dim); background: rgba(20,40,36,0.5); color: var(--sonar);

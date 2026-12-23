@@ -1074,6 +1074,12 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
     `moved.js` 0 moved, 189 held. NOT measured on a screen (browse.js never has a siege).
   - Mine by call: the wording. **Knob:** make `siegeKindNote` return `''`.
 
+- **C11. The chart's buttons and the Options buttons are 44 px tall, upright and on a desktop** (II.A). **BUILT 2026-12-23 (Night Shift, v54).**
+  - Evidence: `browse.md` 2026-12-22 and tonight: chart Undo/Clear/Go and Options On/Off/Abandon were 40 px; the chart's Fit/Close 36 px.
+  - Built: min-height 44 on `#chart-head .btn`, `#chart-foot .btn` and `.opt-b`. The landscape block (`max-height: 520px`) keeps its deliberate 36 so the map keeps its room (B1-B3).
+  - Measured: `browse.js` five widths: desktop controls under 44 px 6 -> 0; 0 console errors, nothing past an edge, nothing cut off; map 40/34/100/100/52% unchanged. Battery green, dead 0, `moved.js` 0 moved. Left: the chart's buttons on a phone on its side are 36 px by the B1-B3 choice; the screenshots were not opened.
+  - Mine by call: 44 on the chart. **Knob:** the three `C11` min-height edits in `fathom-chart.html`.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the

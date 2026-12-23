@@ -6,6 +6,37 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-23 — the chart's and the Options buttons reach the 44 px thumb floor
+
+**Changed**
+- Chart Undo, Clear, Go, Fit, Close and the Options buttons (On/Off/Abandon) are now 44 px tall upright and on a desktop (v54). Nothing in play moved.
+- A phone on its side keeps the chart's tighter 36 px buttons, so the map keeps its room.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C11: 44 px touch floor on the chart and Options buttons | II.A; yesterday's and tonight's browse.md listed them at 36-40 px | the three `C11` min-height edits |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0; `moved.js` 0 moved.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Open the chart upright on your phone | CHART | Undo/Clear/Go and Fit/Close still fit one row, nothing crowded off |
+| 2 | Options | MORE > Options | the three buttons feel bigger, not clumsy |
+| 3 | Chart on its side at 869x285 | CHART | unchanged: map still large |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install` refused: cdn blocked, expected). Five widths: 0 console errors, 0 failed requests, every card button on screen, nothing past an edge. Map 40/34/100/100/52%. Screenshots not opened tonight.
+- Bots (40 x 300): invariants held over 9966 turns, 0 errors; 0% for the deep, abyss, torpedoes, upgrades, a better boat, claiming a station, selling to a people; 4 of 36 items held. Nothing new; the wall is income (A3, yours).
+- Dead functions 0.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — the forager selling to a people, or the deep (C3) from the other end.
+
 ## 2026-12-22 — the bell names who is at the door
 
 **Changed**
