@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-24 — a quiet night: the 44 px line in the browser report stops listing known cases
+
+**Changed**
+- Nothing in the game moved, so no new build for phones (still v54).
+- `browse.md` no longer lists seven chart buttons as "under 44 px" on every phone: they were measured after turning the phone on its side, where 36 px is on purpose.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C12: the 44 px audit counts the sideways chart buttons apart | II.A; a real miss would be buried among seven known ones | the `byDesign` block in `tests/browse.js` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Chart upright, then turn the phone | CHART | buttons 44 px upright, tighter on its side, map large |
+| 2 | Sell goods to a people | any enclave (ping for the glyph) | does a first sale feel worth the trip? Bots never reach it |
+| 3 | Fortify "Other work" | a held station | does the choice feel real (C8, C9)? |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install` refused: cdn blocked, expected). Five widths: 0 console errors, 0 failed requests, nothing past an edge, cards 5 seen with every button on screen; map 40/34/100/100/52%. Screenshots not opened tonight.
+- Bestiary steps "could not be taken": the button stays hidden until something has been met. By design, not a bug.
+- Bots (40 x 300): invariants held over 9872 turns, 0 errors; 0% for the deep, abyss, torpedoes, upgrades, a better boat, claiming a station, selling to a people; 5 of 36 items held. Still the income wall (A3, yours). First hour: 0 of 40 died.
+- Dead functions 0.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — the forager selling to a people (C6's other end), or the deep (C3) again.
+
 ## 2026-12-23 — the chart's and the Options buttons reach the 44 px thumb floor
 
 **Changed**

@@ -1080,6 +1080,12 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
   - Measured: `browse.js` five widths: desktop controls under 44 px 6 -> 0; 0 console errors, nothing past an edge, nothing cut off; map 40/34/100/100/52% unchanged. Battery green, dead 0, `moved.js` 0 moved. Left: the chart's buttons on a phone on its side are 36 px by the B1-B3 choice; the screenshots were not opened.
   - Mine by call: 44 on the chart. **Knob:** the three `C11` min-height edits in `fathom-chart.html`.
 
+- **C12. The 44 px line stops crying wolf** (II.A; instrument only, the night's own call, 2026-12-24). **BUILT (no game code, no `sw.js` bump).**
+  - Evidence: tonight's `browse.md` listed 7 chart buttons under 44 px at every phone width, though C11 made them 44 upright. They were measured only at the `chart-rot` step, after the viewport is turned on its side, where 36 px is deliberate (B1-B3). A real miss would hide among them.
+  - Built: `browse.js` counts chart buttons seen under 44 px only at `chart-rot` apart: "(plus 7 chart buttons at 36 px by design...)". Anything seen at another step is still listed.
+  - Measured: phone: `controls under 44 px: 0 (plus 7 ...)`; sideways (chart opened on its side) still lists the 7. Battery green. NOT measured: no screenshots opened tonight.
+  - Mine by call. **Knob:** delete the `byDesign` block in `summarise` and print `small` again.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the

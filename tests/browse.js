@@ -430,7 +430,13 @@ function summarise(report) {
     if (chartHs.length) { const lo = Math.min(...chartHs); L.push('- the map on the main screen, smallest height: ' + lo + ' px of ' + r.viewport.height + ' (' + Math.round(100 * lo / r.viewport.height) + '%)' + (lo < r.viewport.height / 3 ? ' — UNDER A THIRD' : '')); }
     L.push('- page wider than the viewport: ' + (overflowX.length ? overflowX.join(', ') + ' px' : 'never'));
     L.push('- clipped text: ' + (clipped.length ? clipped.map(h => h.el + ' ' + h.scroll + '>' + h.client).join('; ') : 'none'));
-    L.push('- controls under 44 px: ' + small.length + (small.length ? ' — ' + small.slice(0, 8).map(h => h.el + ' ' + h.w + '×' + h.h).join(', ') + (small.length > 8 ? ', …' : '') : ''));
+    // C12: the chart-rot step turns the phone on its side under the open chart, where the
+    // short-landscape block keeps its chart buttons at 36 px on purpose (B1-B3, C11). Seen
+    // only there, they are counted apart so a real 44 px miss is not buried under seven
+    // known ones. Seen at any other step, they stay in the list.
+    const byDesign = small.filter(h => h.el.startsWith('#chart-') && h.steps.every(x => x === 'chart-rot'));
+    const smallReal = small.filter(h => !byDesign.includes(h));
+    L.push('- controls under 44 px: ' + smallReal.length + (smallReal.length ? ' — ' + smallReal.slice(0, 8).map(h => h.el + ' ' + h.w + '×' + h.h).join(', ') + (smallReal.length > 8 ? ', …' : '') : '') + (byDesign.length ? ' (plus ' + byDesign.length + ' chart buttons at 36 px by design, only when turned on its side)' : ''));
     L.push('- console errors/warnings: ' + r.console.length + (r.console.length ? ' — ' + r.console.slice(0, 3).map(c => c.type + ': ' + c.text.slice(0, 90)).join(' | ') : ''));
     L.push('- failed requests: ' + r.failed.length + (r.failed.length ? ' — ' + r.failed.slice(0, 4).map(f => f.url + ' ' + f.why).join(', ') : ''));
     if (skipped.length) L.push('- steps that could not be taken: ' + skipped.map(s => s.step + ' (' + s.skipped + ')').join('; '));
