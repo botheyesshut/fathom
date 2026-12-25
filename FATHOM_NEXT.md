@@ -1086,6 +1086,17 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
   - Measured: phone: `controls under 44 px: 0 (plus 7 ...)`; sideways (chart opened on its side) still lists the 7. Battery green. NOT measured: no screenshots opened tonight.
   - Mine by call. **Knob:** delete the `byDesign` block in `summarise` and print `small` again.
 
+- **C13. A log message that runs past its box says so** (II.A, II.C; the night's own call, 2026-12-25). **BUILT (v55).**
+  - Evidence: `tests/out/sideways/08-more.png` (opened): at 869x285 the log shows two lines of a three-line message and stops
+    mid-sentence ("...spends air and") with nothing to say there is more; `browse.js` counted a message longer than its box at
+    33-35 steps at small, landscape and sideways.
+  - Built: one CSS rule on `#log`, the usual scroll shadow: a teal glow on the foot (and head) edge only while there is text past it.
+    No layout, number or text moved; the tap still opens the whole log.
+  - Measured: `browse.js` has a new line, "log message longer than its box ... scroll cue"; on v54 it fails ("NO SCROLL CUE at dive, look,
+    ping, chart"), on v55 it passes at all five widths; 0 console errors, nothing past an edge, map 40/34/100/100/52% unchanged.
+    Opened the sideways screenshot: the glow reads on the foot edge, subtle. NOT measured: on a real phone (the glow's strength is taste).
+  - Mine by call: the glow (0.65 alpha teal), the 1.4rem cover. **Knob:** delete the `C13 (2026-12-25)` rule above `#log::-webkit-scrollbar`, or set `--c13-cue` to `transparent`.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the

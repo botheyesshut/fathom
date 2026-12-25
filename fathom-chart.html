@@ -937,6 +937,20 @@
   @media (orientation: portrait) and (max-height: 700px) {
     #log { --c2-log: 3.1rem; max-height: var(--log-h, var(--c2-log)); min-height: 0; padding: 0.3rem 0.8rem; }
   }
+  /* C13 (2026-12-25): A MESSAGE THAT RUNS OFF THE BOX SAYS SO. On a phone on its side the
+     log shows two lines of a three-line message and stopped mid-sentence ("...spends air and")
+     with nothing to say there was more. The usual scroll shadow: a teal glow on the bottom
+     (and top) edge that shows only while there is text past it, and goes when it is read.
+     Knob: delete this rule, or set --c13-cue to transparent. */
+  #log {
+    --c13-cue: rgba(94,184,154,0.65);
+    --c13-bg: #080e17;
+    background:
+      linear-gradient(var(--c13-bg) 30%, transparent) 0 0 / 100% 1.4rem no-repeat local,
+      linear-gradient(transparent, var(--c13-bg) 70%) 0 100% / 100% 1.4rem no-repeat local,
+      radial-gradient(farthest-side at 50% 0, var(--c13-cue), transparent) 0 0 / 100% 0.5rem no-repeat scroll,
+      radial-gradient(farthest-side at 50% 100%, var(--c13-cue), transparent) 0 100% / 100% 0.5rem no-repeat scroll;
+  }
   #log::-webkit-scrollbar { width: 4px; }
   #log::-webkit-scrollbar-thumb { background: rgba(150,126,84,0.35); border-radius: 2px; }
 

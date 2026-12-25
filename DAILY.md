@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-25 — a message too long for the log now shows there is more
+
+**Changed**
+- On a phone on its side the log used to stop mid-sentence with no sign of more. Now a teal glow on its foot shows while there is text to read, and goes when it is read (v55).
+- Nothing in play moved: no number, price, odds or text.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C13: scroll glow on the log | II.A, II.C; the opened 869x285 screenshot showed "...spends air and" cut off; browse.js saw it at 33-35 steps on three sizes | delete the `C13 (2026-12-25)` CSS rule, or set `--c13-cue` to `transparent` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Ping, then read the log on its side | main screen at 869x285 | the glow on the log's foot: noticeable, not loud? |
+| 2 | Scroll the log to its end | same | the glow goes; nothing jumps |
+| 3 | Sell goods to a people | any enclave | still unseen by the bots; does a first sale feel worth the trip? |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install` refused: cdn blocked, expected). Five widths: 0 console errors, 0 failed requests, nothing past an edge, cards 5 seen with every button on screen; map 40/34/100/100/52%. Opened phone 08-more and sideways 04-chart and 08-more.
+- Verified: at 869x285 the log clipped a message mid-sentence with no cue (fixed tonight, C13). Cosmetic.
+- Bots (40 x 300): invariants held over 9966 turns, 0 errors, 0 of 40 died; 0% for the deep, abyss, torpedoes, upgrades, a better boat, claiming a station, selling to a people; 6 of 36 items held. Same income wall (A3, yours).
+- Dead functions 0.
+
+**Questions for Sean** — none.
+
+**Tomorrow** — the forager selling to a people (C6's other end), or the deep (C3).
+
 ## 2026-12-24 — a quiet night: the 44 px line in the browser report stops listing known cases
 
 **Changed**

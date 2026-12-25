@@ -147,6 +147,10 @@ function auditInPage() {
   const cardUp = !!(cardEl && seen(cardEl));
   const cardOff = cardUp ? Array.from(document.querySelectorAll('#card-choices button')).filter(b => { const r = b.getBoundingClientRect(); return r.bottom > H + 1 || r.top < 0; }).map(b => name(b)) : [];
   const cardScrollTop = cardUp ? Math.round(document.getElementById('card-box').scrollTop) : 0;
+  // C13: a log message that runs past its box must carry the scroll cue (a background), or a sentence just stops.
+  const logEl = document.getElementById('log');
+  const logCued = !!(logEl && seen(logEl) && logEl.scrollHeight > logEl.clientHeight + 2 && /gradient/.test(getComputedStyle(logEl).backgroundImage));
+  const logRuns = !!(logEl && seen(logEl) && logEl.scrollHeight > logEl.clientHeight + 2);
   const panelIds = ['brief', 'card', 'chart', 'inventory', 'muster', 'port', 'options', 'bestiary', 'trade', 'transcript', 'gameover'];
   const panelsOpen = panelIds.filter(id => { const e = document.getElementById(id); return e && seen(e); });
   const chartEl = document.getElementById('chart-container');
@@ -158,6 +162,7 @@ function auditInPage() {
     pageOverflowX: document.documentElement.scrollWidth - W,
     pageOverflowY: document.documentElement.scrollHeight - H,
     controlsSeen: controls.length,
+    logRuns, logCued,
     offRight, offBottom, small, clipped, cutOff, panelsOpen, cardUp, cardOff, cardScrollTop,
     chartH: chartRect ? Math.round(chartRect.height) : null,
     // D12 item 2: the sea chart's own sheet and its two button rows, for a rotation with it open.
@@ -428,6 +433,8 @@ function summarise(report) {
     if (cardSteps.length) { const bad = cardSteps.filter(s => s.audit.cardOff.length || s.audit.cardScrollTop > 0); L.push('- cards: ' + cardSteps.length + ' seen; ' + (bad.length ? 'BUTTONS OFF SCREEN OR BOX SCROLLED at ' + bad.map(s => s.step + (s.audit.cardOff.length ? ' [' + s.audit.cardOff.join(', ') + ']' : '') + (s.audit.cardScrollTop ? ' scrollTop ' + s.audit.cardScrollTop : '')).join('; ') : 'every button on screen, box at its top')); }
     const chartHs = steps.filter(s => s.audit && s.audit.chartH !== null && !s.audit.panelsOpen.length).map(s => s.audit.chartH);
     if (chartHs.length) { const lo = Math.min(...chartHs); L.push('- the map on the main screen, smallest height: ' + lo + ' px of ' + r.viewport.height + ' (' + Math.round(100 * lo / r.viewport.height) + '%)' + (lo < r.viewport.height / 3 ? ' — UNDER A THIRD' : '')); }
+    const logRun = steps.filter(s => s.audit && s.audit.logRuns), logBare = logRun.filter(s => !s.audit.logCued);
+    L.push('- log message longer than its box: seen at ' + logRun.length + ' step(s); ' + (logBare.length ? 'NO SCROLL CUE at ' + logBare.slice(0, 4).map(s => s.step).join(', ') : 'the scroll cue is on every time'));
     L.push('- page wider than the viewport: ' + (overflowX.length ? overflowX.join(', ') + ' px' : 'never'));
     L.push('- clipped text: ' + (clipped.length ? clipped.map(h => h.el + ' ' + h.scroll + '>' + h.client).join('; ') : 'none'));
     // C12: the chart-rot step turns the phone on its side under the open chart, where the
