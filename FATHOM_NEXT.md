@@ -1097,6 +1097,12 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
     Opened the sideways screenshot: the glow reads on the foot edge, subtle. NOT measured: on a real phone (the glow's strength is taste).
   - Mine by call: the glow (0.65 alpha teal), the 1.4rem cover. **Knob:** delete the `C13 (2026-12-25)` rule above `#log::-webkit-scrollbar`, or set `--c13-cue` to `transparent`.
 
+- **C14. Every Standing Order is put up on every screen** (II.A; instrument only, the night's own call, 2026-12-26). **BUILT (no game code, no `sw.js` bump).**
+  - Evidence: `browse.md` shows 6 Standing Orders at any width; the game has 16 (`BRIEFS`). C4, C6, C7 and others fire at depths and deeds the walk never reaches, and their ledgers say "NOT measured: the card on a screen".
+  - Built: `browse.js` shows each `BRIEFS` entry through `showBrief` after MORE closes and checks Understood, the card and the footer lie inside the viewport; new line "every Standing Order put up on this screen".
+  - Measured: five widths, 16 shown each, all on screen (5 need scrolling their words, at 869x285 only); with `#brief-body` made unscrollable it fails at 869x285 ("NOT ON SCREEN: hunt, strike"), restored it passes. Not opened as screenshots (geometry only). Battery green.
+  - Mine by call. **Knob:** delete the `C14` block in `tests/browse.js` and its report line.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the

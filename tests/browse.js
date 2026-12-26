@@ -341,6 +341,23 @@ async function runDevice(browser, devName, base, outDir) {
     await step('bestiary', press('#btn-bestiary'));
     await step('bestiary-close', press('#bestiary-close'));
     await step('more-close', press('#btn-more'));
+    // C14: every Standing Order and tip, put up on this screen, one after another. Most are
+    // fired by a depth or a deed the walk never reaches (the rating at 600 m, the buyers,
+    // the keep ashore), so until now only six were ever seen at any width. Each is shown the
+    // way showBrief shows it; the Understood button, the card and the footer must be on screen.
+    rec.orderFit = await page.evaluate(() => {
+      const out = [], H = innerHeight, W = innerWidth;
+      const inside = (e) => { if (!e) return true; const r = e.getBoundingClientRect(); return r.top >= -1 && r.bottom <= H + 1 && r.left >= -1 && r.right <= W + 1; };
+      for (const b of BRIEFS) {
+        let body; try { body = b.body; } catch (e) { out.push({ id: b.id, error: String(e.message || e) }); continue; }
+        showBrief({ id: b.id, title: b.title, body });
+        const ok = document.getElementById('brief-ok'), card = document.getElementById('brief-card'), off = document.getElementById('brief-off');
+        const bd = document.getElementById('brief-body');
+        out.push({ id: b.id, okIn: inside(ok), cardIn: inside(card), offIn: !off || off.offsetParent === null || inside(off), scrolls: bd.scrollHeight > bd.clientHeight + 2 });
+        closeBrief();
+      }
+      return out;
+    });
     await step('descend', press('#btn-descend'));
     await step('descend-2', press('#btn-descend'));
     await step('ascend', press('#btn-ascend'));
@@ -434,6 +451,7 @@ function summarise(report) {
     const chartHs = steps.filter(s => s.audit && s.audit.chartH !== null && !s.audit.panelsOpen.length).map(s => s.audit.chartH);
     if (chartHs.length) { const lo = Math.min(...chartHs); L.push('- the map on the main screen, smallest height: ' + lo + ' px of ' + r.viewport.height + ' (' + Math.round(100 * lo / r.viewport.height) + '%)' + (lo < r.viewport.height / 3 ? ' — UNDER A THIRD' : '')); }
     const logRun = steps.filter(s => s.audit && s.audit.logRuns), logBare = logRun.filter(s => !s.audit.logCued);
+    if (r.orderFit) { const bad = r.orderFit.filter(o => o.error || !o.okIn || !o.cardIn || !o.offIn); L.push('- every Standing Order put up on this screen: ' + r.orderFit.length + ' shown, ' + r.orderFit.filter(o => o.scrolls).length + ' read by scrolling its words; ' + (bad.length ? 'NOT ON SCREEN: ' + bad.map(o => o.id + (o.error ? ' (' + o.error + ')' : '')).join(', ') : 'Understood and the card on screen every time')); }
     L.push('- log message longer than its box: seen at ' + logRun.length + ' step(s); ' + (logBare.length ? 'NO SCROLL CUE at ' + logBare.slice(0, 4).map(s => s.step).join(', ') : 'the scroll cue is on every time'));
     L.push('- page wider than the viewport: ' + (overflowX.length ? overflowX.join(', ') + ' px' : 'never'));
     L.push('- clipped text: ' + (clipped.length ? clipped.map(h => h.el + ' ' + h.scroll + '>' + h.client).join('; ') : 'none'));

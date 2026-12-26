@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-26 — a quiet night: the browser report now puts up all 16 Standing Orders, not 6
+
+**Changed**
+- Nothing in the game moved, so no new build for phones (still v55).
+- `browse.md` now shows every Standing Order at every size and checks that Understood and the card are on screen. Before, ten of the sixteen were never seen on any screen.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C14: every Standing Order put up at five widths | II.A; C4, C6, C7 ledgers each say "card not measured on a screen" | the `C14` block in `tests/browse.js` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Sell goods to a people | any enclave (ping for the glyph) | does a first sale feel worth the trip? Bots never reach it |
+| 2 | Reach 600 m in the Erebus | dive | the "deeper boat" card reads whole on your phone on its side |
+| 3 | Fortify a station, then Other work | a claimed station | the two buttons fit; the long-press names whom a work suits |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install` refused: cdn blocked, expected). Five widths: 0 console errors, 0 failed requests, nothing past an edge, 0 controls under 44 px, cards every button on screen. Not opened as screenshots tonight.
+- At 869x285, 5 of the 16 Standing Orders need scrolling their words; Understood stays pinned. Fine.
+- The bestiary step is skipped at every width: its button is hidden until something is met, by design.
+- Bots (40 x 300): invariants held over 9966 turns, 0 errors; 0% for the deep, abyss, torpedoes, upgrades, a better boat, claiming a station, selling to a people; 5 of 36 items held. Same income wall (A3, yours).
+
+**Questions for Sean** — none.
+
+**Tomorrow** — the forager selling to a people (C6's other end), or the deep (C3).
+
 ## 2026-12-25 — a message too long for the log now shows there is more
 
 **Changed**
