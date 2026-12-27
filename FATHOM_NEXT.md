@@ -1103,6 +1103,13 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
   - Measured: five widths, 16 shown each, all on screen (5 need scrolling their words, at 869x285 only); with `#brief-body` made unscrollable it fails at 869x285 ("NOT ON SCREEN: hunt, strike"), restored it passes. Not opened as screenshots (geometry only). Battery green.
   - Mine by call. **Knob:** delete the `C14` block in `tests/browse.js` and its report line.
 
+- **C15. The forager sells to a people** (I.A, III.A.1; instrument only, C6's other end, the night's own call, 2026-12-27). **BUILT (no game code, no `sw.js` bump).**
+  - Evidence: `playtest.js 40 300` again 0% "sold goods to a people"; the forager (D12 item 12) only ever banked, so selling a relic across a table was exercised by one hand-written check in `items.test` and nothing that walks a deck.
+  - Built: in `tests/delve.js` the forager, back aboard and before the dock, sells every relic it carried out to a Dagon enclave (`tradeSellRelic`) and checks the pay is relics x `relicCrates`, the relics gone, and the dock then banks crates + the sale.
+  - Measured: 30 decks, 20 relics sold for 280 crates, 0 sales off; the dock banked 346 (66 + 280). With `tradeSellRelic` paying one crate too many in a scratch copy it fails ("13 deck(s)", exit 1); restored, exit 0.
+  - FOUND, not retuned (A3, his): a relic fetches 14 crates from Dagon (`relicCrates` = 4 x mult 3.6) against 1 crate at the port's collectors, and a deck yields about 0.7 relics against 2.2 crates. Sold across the table, a deck pays about 9 crates, four times the crates it holds. Nothing here moved.
+  - Mine by call. **Knob:** delete the `C15` block and `__sellRelics` in `tests/delve.js`.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the

@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-27 — a quiet night: the forager now sells its relics to a people, and it found how well they pay
+
+**Changed**
+- Nothing in the game moved, so no new build for phones (still v55).
+- The deck-walking test now sells what it carries out to a Dagon enclave, not only banks it. Before, no walk ever did a sale.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C15: the forager sells relics to a people | I.A, III.A.1; bots 0% for "sold goods to a people"; C6's other end | the `C15` block and `__sellRelics` in `tests/delve.js` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Sell a relic to Dagon, then to the port collectors | any Dagon enclave, then the Port | 14 crates against 1: does that feel right? |
+| 2 | Sell goods to a people | any enclave (ping for the glyph) | does a first sale feel worth the trip? |
+| 3 | Fortify a station, then Other work | a claimed station | the two buttons fit; the long-press names whom a work suits |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install` refused: cdn blocked, expected). Five widths: 0 console errors, 0 failed requests, nothing past an edge, 0 controls under 44 px, all 16 Standing Orders on screen at every size; map 40/34/100/100/52%. Not opened as screenshots tonight.
+- Bots (40 x 300): invariants held over 9966 turns, 0 errors; 0% for the deep, abyss, torpedoes, upgrades, a better boat, claiming a station, selling to a people; 5 of 36 items held. Same income wall (A3).
+- New, Verified (`delve.js`, 30 decks): a relic pays 14 crates from Dagon and 1 at the port; 20 relics came off 30 decks against 66 crates, so a deck sold across the table is worth about 9 crates, four times its crates. Not retuned.
+
+**Questions for Sean**
+- Dagon pays 14 crates a relic, the port's collectors 1: leave the gap (the reason to go and meet a people), or narrow it? (A3 is yours.)
+
+**Tomorrow** — the deep (C3), or the forager bringing bodies, keys and stowed items home.
+
 ## 2026-12-26 — a quiet night: the browser report now puts up all 16 Standing Orders, not 6
 
 **Changed**

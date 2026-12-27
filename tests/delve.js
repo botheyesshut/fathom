@@ -87,6 +87,7 @@ function boot() {
     '\nfunction __step(x,y){ stepFoot(x,y); }' +
     '\nfunction __fight(){ fightTenant(); }' +
     '\nfunction __leave(){ leaveInterior(); }' +
+    '\nfunction __sellRelics(cul){ var d=state.currentDepth; state.currentDepth=2400; state.enclaves=[]; spawnEnclave(cul,state.q,state.r,2400); var e=enclaveHere(); if(!e){state.currentDepth=d;return null;} var c0=state.cargo,r0=state.relics; while(state.relics>0) tradeSellRelic(e); var out={gain:state.cargo-c0,n:r0-state.relics,each:relicCrates(cul)}; state.enclaves=[]; state.currentDepth=d; return out; }' +
     '\nfunction __sub(){ return activeSub(); }' +
     '\nfunction __home(){ tileAt(1,0); tileAt(0,0); homeDockCache=null; var h=homeDock(); tileAt(h.q,h.r); var best=null; for(var dq=-4;dq<=4&&!best;dq++)for(var dr=-4;dr<=4&&!best;dr++){ var t=tileAt(h.q+dq,h.r+dr); if(t&&!t.wall&&hexDistance({q:t.q,r:t.r},h)<=4&&volumeContaining(t,0)) best=t; } if(!best) return false; state.q=best.q; state.r=best.r; state.currentDepth=0; surface(); return true; }' +
     // NON-REENTRANCY, ASSERTED IN THE GAME'S OWN SCOPE.
@@ -340,7 +341,7 @@ for (const seed of seeds) {
 // the deck's own tiles, and keeps the ledger a player would keep: what lay
 // there, what came out, and whether she could get out at all. It never fights
 // (the wander does that); a tenant's square is a wall to it.
-const forage = { carried: 0, banked: 0, ledgerOff: 0, lastCrates: 0, lastRelics: 0, sites: 0, left: 0, stuck: 0, reachable: 0, loot: 0, taken: 0, crates: 0, relics: 0,
+const forage = { sold: 0, soldOff: 0, carried: 0, banked: 0, ledgerOff: 0, lastCrates: 0, lastRelics: 0, sites: 0, left: 0, stuck: 0, reachable: 0, loot: 0, taken: 0, crates: 0, relics: 0,
   tenanted: 0, wounded: 0, nerve: 0, steps: 0, none: 0, unreached: 0 };
 const FORAGE_SITES = Math.max(20, Math.floor(SITES / 2));
 const kxy = (x, y) => x + ',' + y;
@@ -435,9 +436,15 @@ for (const seed of fseeds) {
         const aboard = (s.cargo || 0) - cargo0;
         forage.carried += aboard;
         if (aboard !== forage.lastCrates || (s.relics || 0) - vault0 !== forage.lastRelics) forage.ledgerOff++;
+        // THE OTHER END (C15): the relics it carried out, handed across a table to a people. Banking is not trade; this is.
+        let soldGain = 0;
+        if ((s.relics || 0) > 0) {
+          let t = null; try { t = sb.__sellRelics('dagon'); } catch (e) { if (process.env.FORAGE_DEBUG) console.log('sell threw', e.message); }
+          if (!t || t.n <= 0 || t.gain !== t.n * t.each || s.relics !== 0) forage.soldOff++; else { forage.sold += t.gain; soldGain = t.gain; }
+        }
         try { if (!sb.__home()) forage.ledgerOff++; } catch (e) { forage.ledgerOff++; if (process.env.FORAGE_DEBUG) console.log('home threw', e.message); }
         forage.banked += (s.cargoBanked || 0) - bank0;
-        if ((s.cargoBanked || 0) - bank0 !== aboard || s.cargo !== 0) { forage.ledgerOff++; if (process.env.FORAGE_DEBUG) console.log('mismatch', seed, q, r, JSON.stringify({aboard, banked:(s.cargoBanked||0)-bank0, cargo0, cargo:s.cargo, last:forage.lastCrates})); }
+        if ((s.cargoBanked || 0) - bank0 !== aboard + soldGain || s.cargo !== 0) { forage.ledgerOff++; if (process.env.FORAGE_DEBUG) console.log('mismatch', seed, q, r, JSON.stringify({aboard, banked:(s.cargoBanked||0)-bank0,soldGain, cargo0, cargo:s.cargo, last:forage.lastCrates})); }
       }
       if (!s.foot) forage.left++; else { forage.stuck++; if (process.env.FORAGE_DEBUG) console.log('stuck', seed, q, r, JSON.stringify({x:s.foot.x,y:s.foot.y,entry:ch.entry,armed:s.foot.leaveArmed})); try { sb.__leave(); } catch (e) {} }
       assertSane(s, 'forage seed ' + seed + ' ' + q + ',' + r + ' after');
@@ -458,6 +465,7 @@ console.log('  loot lying on the decks    ' + forage.loot + ' (' + (forage.loot 
 console.log('  squares looted             ' + forage.taken + '; carried out ' + forage.crates + ' crates, ' + forage.relics + ' relics');
 console.log('  walked back to the breach  ' + forage.reachable + '/' + forage.sites + '; out by the front door ' + forage.left + '; still ashore ' + forage.stuck);
 console.log('  carried home ' + forage.carried + ' crates aboard; the dock banked ' + forage.banked + '; ledger mismatches ' + forage.ledgerOff);
+console.log('  relics sold to a people    ' + forage.sold + ' crates; sales that did not add up ' + forage.soldOff);
 console.log('  tenanted decks             ' + forage.tenanted + '/' + forage.sites + ' (a tenant is a wall to the forager; it never fights)');
 console.log('  nerve lost ' + forage.nerve + '; wounds ' + forage.wounded + '; steps ' + forage.steps);
 if (entered === 0) {
@@ -499,5 +507,6 @@ if (nkeys.length) {
 // breach is a softlock a player would meet, and a forager that entered nothing proved nothing.
 if (forage.sites === 0) console.log('\n  THE FORAGER ENTERED NOTHING. That proved nothing.');
 if (forage.stuck > 0) console.log('\n  THE FORAGER COULD NOT LEAVE ' + forage.stuck + ' deck(s) by the breach. That is a softlock.');
+if (forage.soldOff > 0) { console.log('\n  THE FORAGER\'S RELICS DID NOT SELL AS THEY SHOULD: ' + forage.soldOff + ' deck(s).'); }
 if (forage.ledgerOff > 0) console.log('\n  THE FORAGER\'S CRATES DID NOT ADD UP: ' + forage.ledgerOff + ' deck(s) lost or invented crates between the deck and the bank.');
-process.exit(forage.ledgerOff > 0 || keys.length || entered === 0 || forage.sites === 0 || forage.stuck > 0 ? 1 : 0);
+process.exit(forage.ledgerOff > 0 || forage.soldOff > 0 || keys.length || entered === 0 || forage.sites === 0 || forage.stuck > 0 ? 1 : 0);
