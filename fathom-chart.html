@@ -7087,6 +7087,18 @@ function nextBoatGoal() {
     + (short > 0 ? short + ' to go' : 'you can buy her now');
 }
 
+// C16 (2026-12-28): the dockhands' line says how far the next hull is, so the crates just banked
+// point somewhere before the captain opens the Port. Reads SUBS like nextBoatGoal; moves no number.
+// KNOB: make this return '' (the dock line is then exactly what it was).
+function boatGoalClause() {
+  const t = activeSub().tier + 1;
+  const next = Object.keys(SUBS).map(k => SUBS[k]).find(b => b.tier === t);
+  if (!next) return '';
+  const short = next.price - state.cargoBanked;
+  return short > 0 ? ' The ' + next.name + ' is ' + short + ' crate' + (short > 1 ? 's' : '') + ' off.'
+    : ' The yard will sell you the ' + next.name + ' now.';
+}
+
 function renderPort() {
   const led = document.getElementById('port-ledger'), el = document.getElementById('port-list');
   if (!el) return;
@@ -23955,7 +23967,7 @@ function surface() {
       const n = state.cargo;
       state.cargoBanked += n;
       state.cargo = 0;
-      log(`The dockhands haul ${n} crate${n > 1 ? 's' : ''} of salvage ashore. The ledger grows: ${state.cargoBanked} banked.`, '', 'PORT');
+      log(`The dockhands haul ${n} crate${n > 1 ? 's' : ''} of salvage ashore. The ledger grows: ${state.cargoBanked} banked.${boatGoalClause()}`, '', 'PORT');
       sfx('bell');
     }
     if (atPort && state.crew.some(m => m.wounded || (m.conditions && m.conditions.length) || m.dying)) {

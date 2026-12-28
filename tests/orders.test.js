@@ -54,7 +54,7 @@ var __shown = [];
 var __origShow = showBrief;
 showBrief = function (b) { __shown.push(b.id); __origShow(b); };
 var __X = {
-  L: __L, shown: __shown, state, BRIEFS, nextBoatGoal, CLAIM_COST, activeSub, closeBrief, homeDock: homeDock, huntStart: huntStart,
+  L: __L, shown: __shown, state, BRIEFS, nextBoatGoal, boatGoalClause, CLAIM_COST, activeSub, closeBrief, homeDock: homeDock, huntStart: huntStart,
   tileAt: tileAt, reveal(q,r){ revealed.set(hexKey(q,r), new Set([0])); },   // Map<hexKey, Set<depth>>
   setTips(v){ tipsOn = v; },
   tick(){ ordersTick(); },
@@ -220,6 +220,18 @@ check(unreachable.length === 0, 'every scripted briefing fires in its own situat
   check(/Charon/.test(g) && /20 crates/.test(g) && /17 to go/.test(g), 'the harbour ledger counts the crates to the next boat', JSON.stringify(g));
   X.state.cargoBanked = 25;
   check(/buy her now/.test(X.nextBoatGoal()), 'and says so when the crates are enough', JSON.stringify(X.nextBoatGoal()));
+}
+
+// C16: the dock line itself names the distance to the next boat.
+{
+  X.reset();
+  X.state.cargoBanked = 3;
+  const c = X.boatGoalClause();
+  check(/Charon is 17 crates off/.test(c), 'the dockhands say how far the next boat is', JSON.stringify(c));
+  X.state.cargoBanked = 19;
+  check(/Charon is 1 crate off/.test(X.boatGoalClause()), 'and say one crate, not crates', JSON.stringify(X.boatGoalClause()));
+  X.state.cargoBanked = 20;
+  check(/sell you the Charon now/.test(X.boatGoalClause()), 'and say when the yard will sell', JSON.stringify(X.boatGoalClause()));
 }
 
 // The sinkhole card, driven against the actual world rather than a faked flag.

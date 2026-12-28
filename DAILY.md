@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-28 — the dockhands now say how far the next boat is
+
+**Changed**
+- When you bank a haul, the dockhands' own line adds "The Charon is 17 crates off." (or "1 crate off", or "The yard will sell you the Charon now."). It is the same line, longer; no new message.
+- New build for phones: v56.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C16: the dock line names the next boat | I.A, III.A.1; bots bank a median 3 crates against 20 and 0% buy a boat; C5 showed the goal only inside the Port | `boatGoalClause` returns `''` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0; `moved.js` 0 moved, 189 held.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Bank a haul | surface at the dock with crates aboard | the dockhands' line ends with the distance to the next boat: does it nudge you down again, or nag? |
+| 2 | Bank 20 crates | same | "The yard will sell you the Charon now" before you open the Port |
+| 3 | Dive on your phone on its side | any | the longer dock line scrolls in the log with the teal glow (C13), nothing clipped |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install` refused: cdn blocked, expected). Five widths: 0 console errors, 0 failed requests, nothing past an edge, 0 controls under 44 px (plus 7 chart buttons at 36 px by design, on its side), all 16 Standing Orders on screen at every size; map 40/34/100/100/52%. Opened `sideways/13-trade.png` and `08-more.png`.
+- Verified, cosmetic: at 869x285 the Mariners' trade card shows one good at a time (scroller 154 px; the creed takes two lines). Reachable by scrolling; the D12.9 header already shrank it. Not changed.
+- Bots (40 x 300): invariants held over 9966 turns, 0 errors; 0% for the deep, abyss, torpedoes, upgrades, a better boat, claiming a station, selling to a people; 6 of 36 items held. Same income wall (A3). The first hour: 0 deaths in 40, 42% distinct lines; the failure is boredom.
+
+**Questions for Sean**
+- Still open from last night: Dagon pays 14 crates a relic, the port's collectors 1: leave the gap, or narrow it? (A3 is yours.)
+
+**Tomorrow** — the deep (C3), or the forager bringing bodies, keys and stowed items home.
+
 ## 2026-12-27 — a quiet night: the forager now sells its relics to a people, and it found how well they pay
 
 **Changed**

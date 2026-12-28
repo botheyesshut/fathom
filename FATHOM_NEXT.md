@@ -1110,6 +1110,12 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
   - FOUND, not retuned (A3, his): a relic fetches 14 crates from Dagon (`relicCrates` = 4 x mult 3.6) against 1 crate at the port's collectors, and a deck yields about 0.7 relics against 2.2 crates. Sold across the table, a deck pays about 9 crates, four times the crates it holds. Nothing here moved.
   - Mine by call. **Knob:** delete the `C15` block and `__sellRelics` in `tests/delve.js`.
 
+- **C16. The dockhands name the next boat** (I.A, III.A.1; the night's own call, 2026-12-28). **BUILT (v56).**
+  - Evidence: C3/C5. Bots bank a median 3 crates against the Charon's 20, and `playtest.js` 0% "bought a better boat". C5 put the goal on the Port ledger, but only a captain who opens the Port sees it; the moment of banking, the best "one more dive" beat, said only "N banked".
+  - Built: `boatGoalClause` adds a sentence to the existing dock line (no new line): "The Charon is 17 crates off." / "...1 crate off." / "The yard will sell you the Charon now." Silent on the top hull. Reads `SUBS`; no price, income or odds moved.
+  - Measured: `orders.test` 27 checks (3 new; with the clause returning '' they fail, restored they pass). Battery, `moved.js` and `browse.js` results are in the DAILY.md entry. NOT measured: the line on a phone screen (a log line; the log already scrolls and glows, C13).
+  - Mine by call: the wording. **Knob:** make `boatGoalClause` return `''`.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the
