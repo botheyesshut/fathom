@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-29 — Trade on a phone on its side shows more of the goods
+
+**Changed**
+- On Sean's own screen (869x285) the trade card keeps the people's creed to one line, so the goods list is 183 px tall, not 154. New build for phones: v57.
+- Nothing else in the game moved.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C17: a tighter trade header under 320 px tall | II.A; `sideways/13-trade.png` showed one good at a time | delete the `C17` media block in `fathom-chart.html` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0; `moved.js` 0 moved, 189 held.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Open a people's trade card, phone on its side in a browser tab | any enclave or port | more goods visible; is the one-line creed still readable? |
+| 2 | Bank a haul at the dock | surface at the dock | the "next boat is N crates off" line (C16) |
+| 3 | Sell a relic to Dagon | any Dagon enclave | 14 crates against 1 at the port: does that feel right? |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install --with-deps` refused: cdn blocked, expected). Five widths: 0 console errors, 0 failed requests, nothing past an edge, 0 controls under 44 px (plus 7 chart buttons at 36 px by design, on its side), all 16 Standing Orders on screen. Opened `sideways/13-trade.png` and `08-more.png`.
+- Verified, hurts a little: at 869x285 the trade card showed one good at a time. Fixed tonight (C17).
+- Bots (40 x 300): invariants held over 9966 turns, 0 errors; 0% for the deep, abyss, torpedoes, upgrades, a better boat, selling to a people. Same income wall (A3). First hour: 0 deaths in 40, 42% distinct lines; the failure is boredom. Eight tips never fire in hour one (impact, silent, layer, depth, crush, port, chart, jettison).
+
+**Questions for Sean**
+- Still open: Dagon pays 14 crates a relic, the port's collectors 1: leave the gap, or narrow it? (A3 is yours.)
+
+**Tomorrow** — the deep (C3), or the tips that never fire in hour one (the port tip first).
+
 ## 2026-12-28 — the dockhands now say how far the next boat is
 
 **Changed**

@@ -1295,6 +1295,14 @@
     #trade #trade-crates { padding: 0.25rem 0.8rem; }
     #trade .trade-sect { padding: 0.5rem 0.6rem 0.25rem; }
   }
+  /* C17 (2026-12-29): at 869x285 the goods scroller was 154 px, one good at a time. Under 320 px
+     tall the creed keeps one line and the head tightens; the goods get the rest. Knob: delete this block. */
+  @media (orientation: landscape) and (max-height: 320px) {
+    #trade .inv-head { padding: 0.15rem 0.8rem; }
+    #trade #trade-creed { -webkit-line-clamp: 1; margin-bottom: 0.1rem; }
+    #trade #trade-crates { padding: 0.1rem 0.8rem; }
+    #trade .trade-sect { padding: 0.3rem 0.6rem 0.15rem; }
+  }
 
   /* The sea chart. Ink on wet paper — deliberately NOT the phosphor palette of
      the periscope view, because it is a different object: a thing you keep. */

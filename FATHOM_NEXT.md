@@ -1116,6 +1116,12 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
   - Measured: `orders.test` 27 checks (3 new; with the clause returning '' they fail, restored they pass). Battery, `moved.js` and `browse.js` results are in the DAILY.md entry. NOT measured: the line on a phone screen (a log line; the log already scrolls and glows, C13).
   - Mine by call: the wording. **Knob:** make `boatGoalClause` return `''`.
 
+- **C17. Trade on a phone on its side shows more goods** (II.A; the night's own call, 2026-12-29). **BUILT (v57).**
+  - Evidence: tonight's playtest, `sideways/13-trade.png`: at 869x285 the Mariners' card showed one good at a time (scroller 154 px).
+  - Built: under 320 px tall, in landscape, the creed keeps one line and the head, crate count and section label tighten. CSS only.
+  - Measured: `browse.js` trade fold at 869x285: scroller 154 -> 183 px; 812x375 unchanged at 242 px. Nothing past an edge, 0 console errors. Opened `sideways/13-trade.png`. Still one good plus the start of the next; the rest is by scrolling. Battery green; `moved.js` result in DAILY.md.
+  - Mine by call: the 320 px line, the one-line creed. **Knob:** delete the `C17` media block.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the
