@@ -6,6 +6,37 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-30 — the hold's tip no longer waits for a wreck
+
+**Changed**
+- The card that says "the hold is lost with the boat, and goes ashore at the dock" now comes with your first crates from any source (a sunk merchant, a boarded hull, a mission), not only a salvaged wreck. Same card, said once. New build for phones: v58.
+- Nothing else in the game moved.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C18: the `port` tip fires on first crates | I.A, III.A; `firsthour.js`: fires in 0 of 40 runs, its only trigger was a wreck | delete `if (state.cargo > 0) tip('port');` in `ordersTick` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0; `moved.js` 0 moved, 189 held. `orders.test` 30 checks (3 new); with the line off the new check fails.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Sink or board a merchant, take crates | any sea with traffic | the hold card appears once, after the crates, not before |
+| 2 | Bank a haul at the dock | surface at the dock | the "next boat is N crates off" line (C16) |
+| 3 | Sell a relic to Dagon | any Dagon enclave | 14 crates against 1 at the port: does that feel right? |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install --with-deps` refused: cdn blocked, expected). Five widths: 0 console errors, 0 failed requests, nothing past an edge, 0 controls under 44 px (plus 7 chart buttons at 36 px by design, on its side). Opened no screenshots tonight: nothing visual changed, so this is geometry only.
+- Bots (40 x 300): invariants held over 9966 turns, 0 errors; 0% for the deep, abyss, torpedoes, upgrades, a better boat, selling to a people. Same income wall (A3), unchanged from yesterday. First hour: 0 deaths in 40, 42% distinct lines; the failure is boredom. Eight tips never fire in hour one; most because the first 25 turns never meet the thing (no crates, no depth), which is pace, not a fault.
+
+**Questions for Sean**
+- Still open: Dagon pays 14 crates a relic, the port's collectors 1: leave the gap, or narrow it? (A3 is yours.)
+
+**Tomorrow** — the deep (C3): a reason in front of the captain to go past the Erebus's rating.
+
 ## 2026-12-29 — Trade on a phone on its side shows more of the goods
 
 **Changed**

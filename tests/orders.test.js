@@ -278,5 +278,18 @@ check(X.shown.length === upNow, 'a second card never opens over the first',
   upNow + ' up, still ' + X.shown.length + ' after another turn');
 X.closeBrief();
 
+//--- 8. THE HOLD'S TIP COMES WITH THE FIRST CRATES, FROM ANYWHERE (C18) ----
+console.log('\n--- 8. THE HOLD SPEAKS WHEN IT FIRST HOLDS SOMETHING ---');
+X.setTips(true); X.reset(); X.state.tipsSeen = []; X.state.cargo = 0;
+for (let i = 0; i < 4; i++) X.turn();
+check(X.shown.indexOf('tip:port') < 0, 'an empty hold says nothing of the bank');
+X.state.cargo = 2;
+for (let i = 0; i < 6; i++) X.turn();
+check(X.shown.indexOf('tip:port') >= 0, 'crates from no wreck at all bring the hold tip', X.shown.join(','));
+X.state.cargo = 0; X.state.cargo = 4;
+const before = X.shown.filter(i => i === 'tip:port').length;
+for (let i = 0; i < 6; i++) X.turn();
+check(X.shown.filter(i => i === 'tip:port').length === before, 'and it is said once');
+
 console.log('\n' + (fail === 0 ? 'THE BRIEFINGS HOLD — ' + ok + ' checks' : fail + ' FAILED of ' + (ok + fail)));
 process.exit(fail === 0 ? 0 : 1);

@@ -1122,6 +1122,12 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
   - Measured: `browse.js` trade fold at 869x285: scroller 154 -> 183 px; 812x375 unchanged at 242 px. Nothing past an edge, 0 console errors. Opened `sideways/13-trade.png`. Still one good plus the start of the next; the rest is by scrolling. Battery green; `moved.js` result in DAILY.md.
   - Mine by call: the 320 px line, the one-line creed. **Knob:** delete the `C17` media block.
 
+- **C18. The hold's tip comes with the first crates, from anywhere** (I.A, III.A; the night's own call, 2026-12-30). **BUILT (v58).**
+  - Evidence: `firsthour.js` 2026-12-30: `port` fires in 0 of 40 runs. The only trigger was a salvaged wreck, so crates from a sunk merchant, a boarded hull or a mission never taught that the hold is lost with the boat and goes ashore at the dock.
+  - Built: one line in `ordersTick`: `if (state.cargo > 0) tip('port')`. Same tip, same card, once ever; the wreck still fires it. No number, text or price moved.
+  - Measured: `orders.test` 30 checks (3 new: empty hold silent, crates from no wreck fire it, said once); with the line disabled the second fails. Battery, `moved.js`, dead-function results in the DAILY.md entry. NOTE: `firsthour.js` still shows 0 of 40, because its 25 turns never bank a crate; that is the game's pace, not the tip.
+  - Mine by call. **Knob:** delete the `if (state.cargo > 0) tip('port');` line in `ordersTick`.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the

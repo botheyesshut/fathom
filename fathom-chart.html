@@ -7656,6 +7656,11 @@ function ordersTick() {
     scheduleSave();
     return;
   }
+  // C18 (2026-12-30, Night Shift): the hold's tip used to fire only from a salvaged wreck, so a
+  // captain whose first crates came off a sunk merchant or a boarded hull never heard that the hold
+  // is lost with the boat and goes ashore at the dock. First crates from any source. KNOB: delete
+  // this line (the wreck still fires it).
+  if (state.cargo > 0) tip('port');
   // No brief owed this turn — a queued tip may take the slot instead.
   maybeShowTip();
 }
