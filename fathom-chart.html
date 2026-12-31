@@ -7091,7 +7091,8 @@ function nextBoatGoal() {
   const next = Object.keys(SUBS).map(k => SUBS[k]).find(b => b.tier === t);
   if (!next) return '';
   const short = next.price - state.cargoBanked;
-  return '\nNEXT BOAT  ' + next.name + ' · ' + next.price + ' crates · '
+  // C19 (2026-12-31): and how deep she is rated, so the goal reads as a place to go. KNOB: delete the `rated` term.
+  return '\nNEXT BOAT  ' + next.name + ' · ' + next.price + ' crates · rated ' + next.safeDepth + ' m · '
     + (short > 0 ? short + ' to go' : 'you can buy her now');
 }
 
@@ -7103,8 +7104,10 @@ function boatGoalClause() {
   const next = Object.keys(SUBS).map(k => SUBS[k]).find(b => b.tier === t);
   if (!next) return '';
   const short = next.price - state.cargoBanked;
-  return short > 0 ? ' The ' + next.name + ' is ' + short + ' crate' + (short > 1 ? 's' : '') + ' off.'
-    : ' The yard will sell you the ' + next.name + ' now.';
+  // C19 (2026-12-31): she is named with her rating, the depth she opens. KNOB: delete the `rated` term.
+  const rated = ', rated to ' + next.safeDepth + ' m';
+  return short > 0 ? ' The ' + next.name + ' is ' + short + ' crate' + (short > 1 ? 's' : '') + ' off' + rated + '.'
+    : ' The yard will sell you the ' + next.name + ' now' + rated + '.';
 }
 
 function renderPort() {

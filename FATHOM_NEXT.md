@@ -1128,6 +1128,12 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
   - Measured: `orders.test` 30 checks (3 new: empty hold silent, crates from no wreck fire it, said once); with the line disabled the second fails. Battery, `moved.js`, dead-function results in the DAILY.md entry. NOTE: `firsthour.js` still shows 0 of 40, because its 25 turns never bank a crate; that is the game's pace, not the tip.
   - Mine by call. **Knob:** delete the `if (state.cargo > 0) tip('port');` line in `ordersTick`.
 
+- **C19. The next boat is named with the depth she opens** (I.A, III.A.3; the night's own call, 2026-12-31). **BUILT (v59).**
+  - Evidence: C3. Bots reach the deep 0% (2026-12-31, 40 x 300); the Erebus is rated 1500 m, the deep begins at 2400 m, and C5/C16 named the next boat and her price but not where she goes, so the goal was a number, not a place.
+  - Built: the dock line reads "The Charon is 17 crates off, rated to 2400 m."; the Port ledger reads "NEXT BOAT  Charon · 20 crates · rated 2400 m · 17 to go". Read from `SUBS.safeDepth`; no price, income or odds moved.
+  - Measured: `orders.test` one new check; on v58 it fails (2 FAIL lines), on v59 0. Battery green, dead 0. `moved.js` and screens: see DAILY.md. NOT measured: the ledger line on a screen at 869x285 (one line longer).
+  - Mine by call: the wording. **Knob:** delete the `rated` term in `boatGoalClause` and `nextBoatGoal`.
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the

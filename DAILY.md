@@ -6,6 +6,38 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2026-12-31 — the next boat is named with the depth she opens
+
+**Changed**
+- The dock line now reads "The Charon is 17 crates off, rated to 2400 m." and the Port ledger "NEXT BOAT  Charon · 20 crates · rated 2400 m · 17 to go". The goal is a place, not just a price. New build for phones: v59.
+- Nothing else in the game moved.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C19: the next boat is named with her rating | I.A, III.A.3; bots reach the deep 0% (40 x 300); the Erebus is rated 1500 m and the deep begins at 2400 | delete the `rated` term in `boatGoalClause` and `nextBoatGoal` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0; `moved.js` 0 moved, 189 held. `orders.test`: the new check fails on v58 and passes on v59.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Bank a haul at the dock | surface at the dock | "rated to 2400 m" on the dockhands' line: does it make you want the Charon? |
+| 2 | Open the Port on a phone on its side | the dock, 869x285 | the ledger's second line is longer: does it still fit one line? (not seen on a screen tonight) |
+| 3 | Sell a relic to Dagon | any Dagon enclave | 14 crates against 1 at the port: does that feel right? |
+
+**What the playtest found**
+- Browser run used the box's Chromium (`playwright install --with-deps` refused: cdn blocked, expected). Five widths: 0 console errors, 0 failed requests, nothing past an edge, 0 controls under 44 px (plus 7 chart buttons at 36 px by design). Opened `phone/02-look.png` and `sideways/08-more.png`: nothing wrong. The Port was not screenshotted.
+- Bots (40 x 300): invariants held over 9966 turns, 0 errors; 0% for the deep, abyss, torpedoes, upgrades, a better boat, selling to a people; 4 of 36 items ever held. Same income wall (A3). First hour: 0 deaths in 40; the failure is boredom. `port`, `chart`, `depth` and six more tips never fire in hour one (pace, not a fault).
+- `reachable.js`: dead 0.
+
+**Questions for Sean**
+- Still open: Dagon pays 14 crates a relic, the port's collectors 1: leave the gap, or narrow it? (A3 is yours.)
+
+**Tomorrow** — C3 again: a reason in front of the captain once the Charon is bought (what the deep holds that the shelf does not), or a screenshot of the Port at 869x285.
+
 ## 2026-12-30 — the hold's tip no longer waits for a wreck
 
 **Changed**

@@ -231,6 +231,7 @@ check(unreachable.length === 0, 'every scripted briefing fires in its own situat
   X.state.cargoBanked = 19;
   check(/Charon is 1 crate off/.test(X.boatGoalClause()), 'and say one crate, not crates', JSON.stringify(X.boatGoalClause()));
   X.state.cargoBanked = 20;
+  check(/Charon now, rated to 2400 m\./.test(X.boatGoalClause()) && /rated 2400 m/.test(X.nextBoatGoal()), 'both lines say how deep she is rated (C19)', JSON.stringify([X.boatGoalClause(), X.nextBoatGoal()]));
   check(/sell you the Charon now/.test(X.boatGoalClause()), 'and say when the yard will sell', JSON.stringify(X.boatGoalClause()));
 }
 
