@@ -1134,6 +1134,13 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
   - Measured: `orders.test` one new check; on v58 it fails (2 FAIL lines), on v59 0. Battery green, dead 0. `moved.js` and screens: see DAILY.md. NOT measured: the ledger line on a screen at 869x285 (one line longer).
   - Mine by call: the wording. **Knob:** delete the `rated` term in `boatGoalClause` and `nextBoatGoal`.
 
+- **C20. The lid: a Standing Order for the first hull rated past the wall** (I.A, III.A.1, III.A.3; the night's own call, 2027-01-01). **BUILT (v60).**
+  - Evidence: C3/C19. C4, C16 and C19 put the Charon in sight, but once she is bought nothing says what she is for; the bots reach the deep 0% (40 x 300, 2027-01-01) and the tunnel level of the Constitution lives below 2400 m.
+  - Built: a `BRIEFS` entry `lid`, once: not ashore, 1800 m or deeper, in a hull of tier 1 or more. Says only what the water does (tunnels open in the walls; ping first, air to come back on, watch the hull's number); it does not say what the deep is (canon). Name read from `activeSub()`. No price, income or odds moved.
+  - Measured: `orders.test` 32 checks (1 new, plus the card must be reachable); with the trigger set to tier 9 it fails (3 FAIL), restored 0. Battery green, dead 0, `moved.js` 0 moved, 189 held. `browse.js` five widths: 17 Standing Orders shown (was 16), Understood and the card on screen at every width, 0 console errors, nothing past an edge.
+  - Also measured, closing C19's "NOT measured": the Port at 375x812, 360x640, 812x375, 869x285, 1280x800 with the new ledger line: it fits on one line in every card, inside the card (opened sideways and small).
+  - Mine by call: the 1800 m trigger, the words. **Knob:** delete the `id: 'lid'` entry in `BRIEFS` (and `lid:` in `orders.test.js`).
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the

@@ -6,6 +6,39 @@ the next night builds on it. What the run does, and what it may not decide,
 is in `.claude/skills/fathom-daily/SKILL.md`; what it may build is **THE
 BUILD QUEUE** at the top of `FATHOM_NEXT.md`.
 
+## 2027-01-01 — a card for the captain who has bought the deeper boat
+
+**Changed**
+- A captain in the Charon (or any hull rated past the Erebus) who reaches 1800 m gets one Standing Order, "The lid": the shelf is behind you, tunnels open in the walls, ping first, keep air to come back on. Said once. New build for phones: v60.
+- Nothing else in the game moved.
+
+**Calls I made**
+
+| call | why (article, evidence) | knob |
+|---|---|---|
+| C20: "The lid" Standing Order | I.A, III.A.1; bots reach the deep 0% (40 x 300); the Charon was named as a goal (C4/C16/C19) but nothing said what she is for | delete the `id: 'lid'` entry in `BRIEFS` |
+
+**Broke** — nothing. Battery green on arrival and after; dead 0; `moved.js` 0 moved, 189 held. `orders.test` 32 checks: the new one fails with the trigger broken and passes restored.
+
+**Test these three**
+
+| # | what | where | look for |
+|---|---|---|---|
+| 1 | Buy the Charon, dive to 1800 m | any sea, a campaign with 20 crates banked | the card appears once; does it make you want to cross 2400 m? |
+| 2 | Read "The lid" at 869x285 | same, phone on its side | Understood on screen without scrolling (geometry says yes for every card) |
+| 3 | Sell a relic to Dagon | any Dagon enclave | 14 crates against 1 at the port: does that feel right? (still open, A3) |
+
+**What the playtest found**
+- Browser run (box Chromium; `playwright install --with-deps` refused, cdn blocked, expected): five widths, 0 console errors, 0 failed requests, nothing past an edge, 0 controls under 44 px (7 chart buttons at 36 by design on its side). Only the bestiary step "could not be taken" (button not on screen at that step), as before.
+- Opened the Port at 869x285 and 360x640 (closes last night's open item): the NEXT BOAT line with "rated 2400 m" fits on one line and inside the card.
+- Bots (40 x 300): 0 deaths, 9966 turns, no invariant violated, 0 errors; 0% for the deep, abyss, torpedoes, upgrades, a better boat, selling to a people; 6 of 36 items ever held. Same income wall (A3). First hour: 0 deaths in 40; failure is boredom.
+- `reachable.js`: dead 0.
+
+**Questions for Sean**
+- Still open: Dagon pays 14 crates a relic, the port's collectors 1: leave the gap, or narrow it? (A3 is yours.)
+
+**Tomorrow** — C3: what the deep holds for a captain who is down there (the first tunnel), or a reason the Erebus captain banks faster (A3 permitting).
+
 ## 2026-12-31 — the next boat is named with the depth she opens
 
 **Changed**

@@ -54,7 +54,7 @@ var __shown = [];
 var __origShow = showBrief;
 showBrief = function (b) { __shown.push(b.id); __origShow(b); };
 var __X = {
-  L: __L, shown: __shown, state, BRIEFS, nextBoatGoal, boatGoalClause, CLAIM_COST, activeSub, closeBrief, homeDock: homeDock, huntStart: huntStart,
+  L: __L, shown: __shown, state, BRIEFS, setSub: k => { activeSubKey = k; }, nextBoatGoal, boatGoalClause, CLAIM_COST, activeSub, closeBrief, homeDock: homeDock, huntStart: huntStart,
   tileAt: tileAt, reveal(q,r){ revealed.set(hexKey(q,r), new Set([0])); },   // Map<hexKey, Set<depth>>
   setTips(v){ tipsOn = v; },
   tick(){ ordersTick(); },
@@ -137,6 +137,8 @@ const scenarios = {
   air:      () => { X.state.currentDepth = 240; },
   // C4: the first hull's wall, met at 600 m.
   rating:   () => { X.state.currentDepth = 600; },
+  // C20: a hull rated past the first wall, nearing the deep.
+  lid:      () => { X.setSub('charon'); X.state.currentDepth = 1800; },
   // C6: goods a people buys, deep enough, no enclave charted.
   buyers:   () => { X.state.currentDepth = 240; X.state.enclaves = []; X.state.items = { idol: 1, ingot: 1, scrimshaw: 1, lens: 1, chime: 1 }; },
   collect:  () => { X.state.cargo = 2; },
@@ -193,6 +195,17 @@ check(unreachable.length === 0, 'every scripted briefing fires in its own situat
   const rc = X.BRIEFS.find(b => b.id === 'rating');
   const ok = rc && /Charon/.test(text(rc)) && new RegExp('\\b20 crates').test(text(rc));
   check(!!ok, 'the rating card names the deeper boat and her price', rc ? text(rc).slice(0, 120) : '(no card)');
+}
+
+// C20: the lid card waits for a hull rated past the first wall, and names the hull she is in.
+{
+  const lc = X.BRIEFS.find(b => b.id === 'lid');
+  X.setSub('erebus'); X.state.currentDepth = 1800; X.state.foot = null;
+  const quiet = lc && !lc.when();
+  X.setSub('charon');
+  check(!!quiet && lc.when() && /Charon/.test(text(lc)), 'the lid card is silent for the Erebus and names the Charon',
+    lc ? 'erebus quiet ' + quiet : '(no card)');
+  X.setSub('erebus');
 }
 
 // C6: the buyers card must NOT fire for an empty hold, nor once an enclave is charted.

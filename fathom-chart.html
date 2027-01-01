@@ -7444,6 +7444,17 @@ const BRIEFS = [
       <b>deeper boat</b>: the yard builds the ${SUBS.charon.name} for ${SUBS.charon.price} crates. <b>Come
       home, bank what you haul and tap DOCK.</b> It is the first thing on the ledger worth saving for.</p>` },
 
+  // C20 (2027-01-01, Night Shift). C4/C16/C19 put the Charon in sight; nothing said what she is FOR once
+  // bought. Fires once: a hull rated past the first wall (tier 1 or more) at 1800 m or deeper, so
+  // the captain is about to cross 2400 m. Says only what the water does, not what the deep is.
+  // KNOB: delete this entry (and its `lid:` scenario in orders.test.js).
+  { id: 'lid', title: 'The lid',
+    when: () => !state.foot && state.currentDepth >= 1800 && activeSub().tier >= 1,
+    get body() { return `<p>The ${activeSub().name} is rated past the depth that stopped the Erebus. Below 2400 m the shelf
+      is behind you: the walls open into tunnels, and what is in them was never meant to be found by light.</p>
+      <p>Go down with air to come back on, <b>ping before you enter</b>, and keep the hull's number in
+      view. A crate carried home from there buys more than any number of shallow ones.</p>`; } },
+
   // C6 (2026-12-07, Night Shift). The bots never meet a second people or sell them a thing (0% on
   // 'sold goods to a people'), and nothing tells a captain with goods in the hold that somebody
   // below wants them. Fires once, only for a captain who holds something a people would buy and
