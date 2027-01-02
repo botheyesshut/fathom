@@ -1141,6 +1141,12 @@ evidence then on hand. The night may reorder them, and adds its own beneath.
   - Also measured, closing C19's "NOT measured": the Port at 375x812, 360x640, 812x375, 869x285, 1280x800 with the new ledger line: it fits on one line in every card, inside the card (opened sideways and small).
   - Mine by call: the 1800 m trigger, the words. **Knob:** delete the `id: 'lid'` entry in `BRIEFS` (and `lid:` in `orders.test.js`).
 
+- **C21. The lid card told a falsehood** (III.A, VOICE: the game does not lie; the night's own call, 2027-01-02). **BUILT (v61).**
+  - Evidence: C20's words said "A crate carried home from there buys more than any number of shallow ones." A crate is a crate; the item table tops out at `val` 6 (idol at 1800 m, black pearl, inertial log), against 3-4 for a shallow find. The card promised a multiplier the economy does not have, to the captain about to risk a 20-crate boat on it.
+  - Built: one sentence. Now "The dearest things a hold can carry are found down there, and only a captain who comes back sells them." No number, price or odd moved.
+  - Measured: `orders.test` 33 checks; the new one fails on the v60 words and passes on v61 (asserts the deep finds reach the table's top `val`, so a later retune of the table that breaks the claim fails too).
+  - Mine by call: the words. **Knob:** revert the last sentence of the `lid` entry in `BRIEFS` (and the C21 block in `orders.test.js`).
+
 ### ASK — only what crosses a hard line; a `SEAN:` line under any of these moves it up
 
 Since 2026-12-02 an ASK is only for a hard line (the skill's §3b). A2 is the

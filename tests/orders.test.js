@@ -54,7 +54,7 @@ var __shown = [];
 var __origShow = showBrief;
 showBrief = function (b) { __shown.push(b.id); __origShow(b); };
 var __X = {
-  L: __L, shown: __shown, state, BRIEFS, setSub: k => { activeSubKey = k; }, nextBoatGoal, boatGoalClause, CLAIM_COST, activeSub, closeBrief, homeDock: homeDock, huntStart: huntStart,
+  L: __L, shown: __shown, state, BRIEFS, ITEMS, setSub: k => { activeSubKey = k; }, nextBoatGoal, boatGoalClause, CLAIM_COST, activeSub, closeBrief, homeDock: homeDock, huntStart: huntStart,
   tileAt: tileAt, reveal(q,r){ revealed.set(hexKey(q,r), new Set([0])); },   // Map<hexKey, Set<depth>>
   setTips(v){ tipsOn = v; },
   tick(){ ordersTick(); },
@@ -205,6 +205,19 @@ check(unreachable.length === 0, 'every scripted briefing fires in its own situat
   X.setSub('charon');
   check(!!quiet && lc.when() && /Charon/.test(text(lc)), 'the lid card is silent for the Erebus and names the Charon',
     lc ? 'erebus quiet ' + quiet : '(no card)');
+  X.setSub('erebus');
+}
+
+// C21: the lid card says the dearest things are found down there. That must be true: the
+// most a find is worth anywhere in the table is reached by something found at 1800 m or more.
+{
+  const lc = X.BRIEFS.find(b => b.id === 'lid');
+  X.setSub('charon');
+  const all = Object.values(X.ITEMS), top = Math.max(...all.map(i => i.val || 0));
+  const deepTop = Math.max(...all.filter(i => (i.depth || 0) >= 1800).map(i => i.val || 0));
+  check(/dearest/.test(text(lc)) && deepTop === top && !/buys more/.test(text(lc)),
+    'the lid card promises only what the table keeps: the dearest finds lie deep',
+    'top ' + top + ' deep top ' + deepTop);
   X.setSub('erebus');
 }
 
