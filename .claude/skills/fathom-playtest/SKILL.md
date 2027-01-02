@@ -93,10 +93,11 @@ evidence above**, not against imagination:
 | LITERATE | does any line break `VOICE.md`? | twenty log lines sampled from browse.json |
 | OPTIMISER | does anything pay more than it costs? | playtest.js economy lines; `greed.test` guards the known ones |
 | BUTTONS | did any press do nothing visible? | steps in browse.json with `skipped` set or an empty `log` |
-| CONSTITUTION | which article of `CONSTITUTION.md` is weakest tonight, by this evidence: fun (I), the screen (II), depth (III)? | everything above |
+| CONSTITUTION | which article of `CONSTITUTION.md` is weakest tonight, by this evidence: fun (I), the screen (II), depth (III), welcome, feedback and watchability (IV)? | everything above |
 
 **Not only what is broken.** The Constitution asks for fun, a comely screen,
-and real decisions at every level of play. So "boring here", "no real decision
+real decisions at every level of play, a welcome for every player, an answer
+to every act, and a game worth watching. So "boring here", "no real decision
 on this card" and "ugly at 869×285" are findings too. Write each one in the
 same shape as a bug, with the evidence that shows it. The night chooses its
 calls from them.
